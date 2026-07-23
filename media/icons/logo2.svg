@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Gmaph Hospital Brand Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2c4964" />
+      <stop offset="100%" stop-color="#1a2d3e" />
+    </linearGradient>
+    
+    <linearGradient id="crossGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1977cc" />
+      <stop offset="100%" stop-color="#1565b0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Squircle Background (Matches Modern App/Tab Icons) -->
+  <rect x="0" y="0" width="512" height="512" rx="110" fill="url(#bgGrad)" />
+
+  <!-- Medical Cross -->
+  <g fill="url(#crossGrad)">
+    <!-- Vertical Bar -->
+    <rect x="211" y="96" width="90" height="320" rx="28" />
+    <!-- Horizontal Bar -->
+    <rect x="96" y="211" width="320" height="90" rx="28" />
+  </g>
+
+  <!-- Pulse / Heartbeat Cutout Line -->
+  <path d="M 80 256 L 160 256 L 200 170 L 256 340 L 305 210 L 345 256 L 432 256" 
+        stroke="#ffffff" 
+        stroke-width="22" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        fill="none" />
+</svg>

@@ -1,0 +1,187 @@
+body.status-page {
+      background-color: #f4f7f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .status-wrapper {
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-header .sitename {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.75rem;
+      color: #2c4964;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .status-card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .status-card-header {
+      padding: 2rem 2rem 1.5rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .status-icon-wrapper {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      font-size: 2.25rem;
+    }
+
+    /* Status Theme Colors */
+    .status-icon-danger {
+      background-color: #fde8e8;
+      color: #e74c3c;
+    }
+
+    .status-icon-warning {
+      background-color: #fef5e7;
+      color: #f39c12;
+    }
+
+    .status-icon-info {
+      background-color: #e8f4fc;
+      color: var(--accent-color, #1977cc);
+    }
+
+    .status-card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #2c4964;
+      margin-bottom: 0.5rem;
+    }
+
+    .status-card-subtitle {
+      color: #777777;
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    .status-card-body {
+      padding: 1.75rem 2rem;
+    }
+
+    .error-details-box {
+      background-color: #f8f9fa;
+      border-left: 4px solid var(--accent-color, #1977cc);
+      border-radius: 4px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+    }
+
+    .error-details-box.border-danger {
+      border-left-color: #e74c3c !important;
+    }
+
+    .error-details-box.border-warning {
+      border-left-color: #f39c12 !important;
+    }
+
+    .error-meta-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      color: #555555;
+    }
+
+    .error-meta-item strong {
+      color: #2c4964;
+      font-weight: 600;
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-hospital-primary {
+      background-color: var(--accent-color, #1977cc);
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-hospital-primary:hover {
+      background-color: #1565b0;
+      color: #ffffff;
+    }
+
+    .btn-hospital-outline {
+      background-color: transparent;
+      color: #555555;
+      border: 1px solid #dcdcdc;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-hospital-outline:hover {
+      background-color: #f8f9fa;
+      color: #2c4964;
+      border-color: #c0c0c0;
+    }
+
+    .status-footer-note {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: #888888;
+    }
+
+    .status-footer-note a {
+      color: var(--accent-color, #1977cc);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .status-footer-note a:hover {
+      text-decoration: underline;
+    }
