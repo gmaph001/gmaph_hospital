@@ -11,6 +11,9 @@
     $connection = new Link();
     $db = $connection->connect();
 
+    $connection = new Link();
+    $db = $connection->connect();
+
     $userkey = $_SESSION['userkey'];
     $token = $_SESSION['ses_token'];
 
@@ -18,6 +21,7 @@
     $firstname = [];
     $secondname = [];
     $lastname = [];
+    $email = [];
     $phone = [];
     $address = [];
     $height = [];
@@ -59,10 +63,22 @@
             $address[$size] = $row['address'];
             $weight[$size] = $row['weight'];
             $height[$size] = $row['height'];
-            $patient_status[$size] = $row['patient_status'];
             $date_attended[$size] = $row['date_attended'];
             $time_attended[$size] = $row['time_attended'];
             $patient_key[$size] = $row['patient_key'];
+
+            $query3 = "SELECT * FROM patient_history";
+            $result3 = mysqli_query($db, $query3);
+
+            if($result3){
+              for($j=0; $j<mysqli_num_rows($result3); $j++){
+                $row2 = mysqli_fetch_array($result3);
+
+                if($patient_key[$size] === $row2['patient_key']){
+                  $patient_status[$size] = $row2['status'];
+                }
+              }
+            }
 
             $size++;
         }
@@ -256,72 +272,36 @@
 
                                     <?php
                                         if($size>0){
-                                            if($size<5){
-                                                for($i=$size-1; $i>=0; $i--){
+                                            for($i=$size-1; $i>=0; $i--){
+                                                echo 
+                                                    "
+                                                        <tr>
+                                                            <td>$patient_ID[$i]</td>
+                                                            <td>$firstname[$i]</td>
+                                                            <td>$secondname[$i]</td>
+                                                            <td>$lastname[$i]</td>
+                                                            <td>$phone[$i]</td>
+                                                            <td>$address[$i]</td>
+                                                            <td>$weight[$i]</td>
+                                                            <td>$height[$i]</td>
+                                                            <td>$date_attended[$i]</td>
+                                                            <td>$time_attended[$i]</td>
+                                                    ";
+                                                if($patient_status[$i] === "fulfilled"){
                                                     echo 
                                                         "
-                                                            <tr>
-                                                                <td>$patient_ID[$i]</td>
-                                                                <td>$firstname[$i]</td>
-                                                                <td>$secondname[$i]</td>
-                                                                <td>$lastname[$i]</td>
-                                                                <td>$phone[$i]</td>
-                                                                <td>$address[$i]</td>
-                                                                <td>$weight[$i]</td>
-                                                                <td>$height[$i]</td>
-                                                                <td>$date_attended[$i]</td>
-                                                                <td>$time_attended[$i]</td>
-                                                        ";
-                                                    if($patient_status[$i] === "Attended"){
-                                                        echo 
-                                                            "
-                                                                    <td><span class='badge text-bg-success'>$patient_status[$i]</span></td>
-                                                                    <td class='text-end'><a class='btn btn-light btn-sm' href='user-details.php?key=$patient_key[$i]'>View</a></td>
-                                                                </tr>
-                                                            ";
-                                                    }
-                                                    else{
-                                                        echo 
-                                                            "
-                                                                <td><span class='badge text-bg-warning'>$patient_status[$i]</span></td>
-                                                                <td>Waiting Admission</td>
+                                                                <td><span class='badge text-bg-success'>Attended</span></td>
+                                                                <td>Admitted</td>
                                                             </tr>
-                                                            ";
-                                                    }
+                                                        ";
                                                 }
-                                            }
-                                            else{
-                                                for($i=$size-1; $i>=$size-5; $i--){
+                                                else{
                                                     echo 
                                                         "
-                                                            <tr>
-                                                                <td>$patient_ID[$i]</td>
-                                                                <td>$firstname[$i]</td>
-                                                                <td>$secondname[$i]</td>
-                                                                <td>$lastname[$i]</td>
-                                                                <td>$phone[$i]</td>
-                                                                <td>$address[$i]</td>
-                                                                <td>$weight[$i]</td>
-                                                                <td>$height[$i]</td>
-                                                                <td>$date_attended[$i]</td>
-                                                                <td>$time_attended[$i]</td>
+                                                            <td><span class='badge text-bg-warning'>Not Attended</span></td>
+                                                            <td>Waiting Admission</td>
+                                                        </tr>
                                                         ";
-                                                    if($patient_status[$i] === "Attended"){
-                                                        echo 
-                                                            "
-                                                                    <td><span class='badge text-bg-success'>$patient_status[$i]</span></td>
-                                                                    <td class='text-end'><a class='btn btn-light btn-sm' href='user-details.php?key=$patient_key[$i]'>View</a></td>
-                                                                </tr>
-                                                            ";
-                                                    }
-                                                    else{
-                                                        echo 
-                                                            "
-                                                                <td><span class='badge text-bg-warning'>$patient_status[$i]</span></td>
-                                                                <td>Waiting Admission</td>
-                                                            </tr>
-                                                            ";
-                                                    }
                                                 }
                                             }
                                         }

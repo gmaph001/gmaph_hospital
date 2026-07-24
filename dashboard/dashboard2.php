@@ -338,7 +338,7 @@
                                         echo 
                                             "
                                                     <td><span class='badge text-bg-success'>Attended</span></td>
-                                                    <td class='text-end'><a class='btn btn-light btn-sm' href='user-details.php?key=$patient_key[$i]'>View</a></td>
+                                                    <td>Admitted</td>
                                                 </tr>
                                             ";
                                     }

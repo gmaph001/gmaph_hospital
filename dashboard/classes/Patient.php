@@ -132,7 +132,30 @@
             $result = mysqli_query($db, $query);
 
             if($result){
-                $msg = "success";
+                $query2 = "SELECT * FROM patient_history";
+                $result2 = mysqli_query($db, $query2);
+
+                if($result2){
+                    for($i=0; $i<mysqli_num_rows($result2); $i++){
+                        $row = mysqli_fetcH_array($result2);
+
+                        if($row['bill_key'] === $key){
+                            $command = $row['command'];
+                            $patient_key = $row['patient_key'];
+                            $amount = $row['amount'];
+                        }
+                    }
+                }
+
+                $query3 = "INSERT INTO billing(patient_key, service, amount, bill_status, bill_date, bill_time, bill_key) VALUES('$patient_key', '$command', '$amount', 'pending', '$fulfill_date', '$fulfill_time', '$key')";
+                $result3 = mysqli_query($db, $query3);
+
+                if($result3){
+                    $msg = "success";
+                }
+                else{
+                    $msg = "Failed to establish bill!";
+                }
             }
             else{
                 $msg = "Failed to fulfill Command!";
