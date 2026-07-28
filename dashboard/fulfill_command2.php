@@ -11,9 +11,9 @@
     $message = "";
     $key = $_GET['key'];
 
-    $admin = new Patient();
+    $patient = new Patient();
 
-    $msg = $admin->exec_Command($key);
+    $msg = $patient->exec_Command($key);
 
     if($msg === "success"){
         header("location: commands.php");

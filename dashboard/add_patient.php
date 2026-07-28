@@ -44,7 +44,7 @@
         for($i=0; $i<mysqli_num_rows($result2); $i++){
             $row = mysqlI_fetch_array($result2);
 
-            if($row['department'] !== "Receptionist" && $row['department'] !== "Pharmacist" && $row['department'] !== "Nurse"){
+            if($row['department'] !== "Receptionist" && $row['department'] !== "Pharmacist" && $row['department'] !== "Nurse" && $row['department'] !== "Cashier"){
                 $departments[$size] = $row['department'];
                 $size++;
             }
@@ -110,22 +110,51 @@
                     <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
                     <span class="nav-text">Dashboard</span>
                 </a>
-                <a class="nav-link active" href="patients.php">
-                    <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-                    <span class="nav-text">Patients</span>
-                </a>
-                <a class="nav-link" href="commands.php">
-                    <span class="nav-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
-                    <span class="nav-text">Commands</span>
-                </a>
-                <a class="nav-link" href="profile.html">
+                <?php
+                if($role === "Cashier"){
+                    echo 
+                        "
+                        <a class='nav-link' href='bills.php'>
+                            <span class='nav-icon'><i class='bi bi-person-plus' aria-hidden='true'></i></span>
+                            <span class='nav-text'>Bills</span>
+                        </a>
+                        ";
+                }
+                else if($role === "Receptionist"){
+                    echo 
+                        "
+                        <a class='nav-link' href='patients.php'>
+                            <span class='nav-icon'><i class='bi bi-people' aria-hidden='true'></i></span>
+                            <span class='nav-text'>Patients</span>
+                        </a>
+                        <a class='nav-link' href='appointments.php'>
+                            <span class='nav-icon'><i class='bi bi-people' aria-hidden='true'></i></span>
+                            <span class='nav-text'>Appointments</span>
+                        </a>
+                        <a class='nav-link' href='commands.php'>
+                            <span class='nav-icon'><i class='bi bi-person-plus' aria-hidden='true'></i></span>
+                            <span class='nav-text'>Commands</span>
+                        </a>
+                        ";
+                }
+                else{
+                    echo 
+                        "
+                        <a class='nav-link' href='patients.php'>
+                            <span class='nav-icon'><i class='bi bi-people' aria-hidden='true'></i></span>
+                            <span class='nav-text'>Patients</span>
+                        </a>
+                        <a class='nav-link' href='commands.php'>
+                            <span class='nav-icon'><i class='bi bi-person-plus' aria-hidden='true'></i></span>
+                            <span class='nav-text'>Commands</span>
+                        </a>
+                        ";
+                }
+                ?>
+                <a class="nav-link" href="profile.php">
                     <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
                     <span class="nav-text">Profile</span>
                 </a>
-                </a>
-                <a class="nav-link" href="settings.html">
-                    <span class="nav-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
-                    <span class="nav-text">Settings</span>
                 </a>
             </nav>
 
@@ -155,35 +184,10 @@
                     <span></span>
                 </button>
 
-                <form class="d-none d-md-flex ms-3 flex-grow-1" role="search">
-                    <input class="form-control search-input" type="search" placeholder="Search users, orders, reports" aria-label="Search">
-                </form>
-
                 <div class="navbar-actions ms-auto">
                     <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
                     <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
                     </button>
-                    <div class="dropdown">
-                    <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
-                        <span class="notification-dot"></span>
-                        <i class="bi bi-bell" aria-hidden="true"></i>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end notification-menu">
-                        <div class="dropdown-header fw-bold text-body">Notifications</div>
-                            <a class="dropdown-item" href="users.html">
-                                <span class="notification-title">New user registered</span>
-                                <span class="notification-time">4 minutes ago</span>
-                            </a>
-                            <a class="dropdown-item" href="charts.html">
-                                <span class="notification-title">Revenue target reached</span>
-                                <span class="notification-time">32 minutes ago</span>
-                            </a>
-                            <a class="dropdown-item" href="settings.html">
-                                <span class="notification-title">Security review completed</span>
-                                <span class="notification-time">1 hour ago</span>
-                            </a>
-                        </div>
-                    </div>
 
                     <div class="dropdown">
                     <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -196,8 +200,7 @@
                         ?>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="profile.html">Profile</a></li>
-                        <li><a class="dropdown-item" href="settings.html">Account settings</a></li>
+                        <li><a class="dropdown-item" href="profile.php">Profile</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="logout.php">Sign out</a></li>
                     </ul>
@@ -230,7 +233,7 @@
                             <form action='add_patient_details.php' method='POST' enctype='multipart/form-data' class='panel needs-validation'>
                                 <div class='panel-header'>
                                     <h2 class='h5 mb-1 section-title'>
-                                        <i class='bi bi-ui-checks-grid' aria-hidden='true'></i><span>Approval Area</span>
+                                        <i class='bi bi-ui-checks-grid' aria-hidden='true'></i><span>Admission Area</span>
                                     </h2>
                                 </div>
                                 <div class='row g-3'>
@@ -247,9 +250,26 @@
                                         <input type='text' name='lastname' class='form-control' id='lname' placeholder="Martin" required>
                                     </div>
                                     <div class='col-md-6'>
+                                        <label class='form-label' for='formPlan'>Gender</label>
+                                        <select name='gender' class='form-select' id='formPlan' required>
+                                            <option value=''>Choose Gender</option>
+                                            <option value='Male'>Male</option>
+                                            <option value='Female'>Female</option>
+                                        </select>
+                                    </div>
+                                    <div class='col-md-6'>
+                                        <label class='form-label' for='formName'>Birth Date</label>
+                                        <input type='date' name='birthdate' class='form-control' id='lname' required>
+                                    </div>
+                                    <div class='col-md-6'>
                                         <label class='form-label' for='formName'>Phone Number</label>
                                         <input type='text' name='phone' class='form-control' id='regPhone' placeholder="0710 000 000" required onkeyup="checkPhoneNumber()">
                                         <div class='invalid-feedback' id='phoneAlert'></div>
+                                    </div>
+                                    <div class='col-md-6'>
+                                        <label class='form-label' for='formName'>Emergency Contact</label>
+                                        <input type='text' name='emergency' class='form-control' id='emgPhone' placeholder="0710 000 000" required onkeyup="checkPhoneNumber2()">
+                                        <div class='invalid-feedback' id='emgAlert'></div>
                                     </div>
                                     <div class='col-md-6'>
                                         <label class='form-label' for='formPlan'>Department Involved</label>
@@ -337,6 +357,32 @@
             let numbfield = document.getElementById("regPhone");
             let numb = document.getElementById("regPhone").value;
             let phonealert = document.getElementById("phoneAlert");
+            let size = numb.length;
+            if(!isNaN(numb)){
+                if(size == 10){
+                    phonealert.style.display = "none";
+                    console.log(size);
+                    return true;
+                    
+                }
+                else{
+                    phonealert.style.display = "block";
+                    phonealert.innerHTML = "Invalid phone Number!";
+                    return false;
+                }
+            }
+            else{
+                phonealert.style.display = "block";
+                phonealert.innerHTML = "Invalid phone Number!";
+                return false;
+            }
+            console.log(size);
+        }
+
+        function checkPhoneNumber2(){
+            let numbfield = document.getElementById("emgPhone");
+            let numb = document.getElementById("emgPhone").value;
+            let phonealert = document.getElementById("emgAlert");
             let size = numb.length;
             if(!isNaN(numb)){
                 if(size == 10){

@@ -97,13 +97,9 @@
                     <span class="nav-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
                     <span class="nav-text">Add User</span>
                 </a>
-                <a class="nav-link" href="profile.html">
+                <a class="nav-link" href="profile.php">
                     <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
                     <span class="nav-text">Profile</span>
-                </a>
-                <a class="nav-link" href="settings.html">
-                    <span class="nav-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
-                    <span class="nav-text">Settings</span>
                 </a>
             </nav>
 
@@ -141,27 +137,6 @@
                     <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
                     <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
                     </button>
-                    <div class="dropdown">
-                    <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
-                        <span class="notification-dot"></span>
-                        <i class="bi bi-bell" aria-hidden="true"></i>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end notification-menu">
-                        <div class="dropdown-header fw-bold text-body">Notifications</div>
-                        <a class="dropdown-item" href="users.html">
-                        <span class="notification-title">New user registered</span>
-                        <span class="notification-time">4 minutes ago</span>
-                        </a>
-                        <a class="dropdown-item" href="charts.html">
-                        <span class="notification-title">Revenue target reached</span>
-                        <span class="notification-time">32 minutes ago</span>
-                        </a>
-                        <a class="dropdown-item" href="settings.html">
-                        <span class="notification-title">Security review completed</span>
-                        <span class="notification-time">1 hour ago</span>
-                        </a>
-                    </div>
-                    </div>
 
                     <div class="dropdown">
                     <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -259,10 +234,11 @@
                                                         <label class='form-label' for='formPlan'>Department</label>
                                                         <select name='department' class='form-select' id='formPlan' required>
                                                             <option value=''>Choose Department</option>
+                                                            <option value='General'>General</option>
+                                                            <option value='Urology'>Urology</option>
                                                             <option value='Neurology'>Neurology</option>
                                                             <option value='Surgery'>Surgery</option>
-                                                            <option value='Dental Care'>Dental Care</option>
-                                                            <option value='Ophthalmology'>Ophthalmology</option>
+                                                            <option value='Pediatrician'>Pediatrician</option>
                                                             <option value='Cardiology'>Cardiology</option>
                                                         </select>
                                                         <div class='invalid-feedback'>Choose a plan.</div>

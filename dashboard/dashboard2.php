@@ -18,15 +18,19 @@
     $firstname = [];
     $secondname = [];
     $lastname = [];
-    $email = [];
+    $gender = [];
+    $emergency = [];
     $phone = [];
+    $birthdate = [];
     $address = [];
     $height = [];
     $weight = [];
+    $blood_pressure = [];
     $patient_status = [];
     $date_attended = [];
     $time_attended = [];
     $patient_key = [];
+    $bill_status = [];
     $size = 0;
 
     $query = "SELECT * FROM admin";
@@ -56,10 +60,14 @@
             $firstname[$size] = $row['firstname'];
             $secondname[$size] = $row['secondname'];
             $lastname[$size] = $row['lastname'];
+            $gender[$size] = $row['gender'];
             $phone[$size] = $row['phone'];
+            $emergency[$size] = $row['emergency_contact'];
+            $birthdate[$size] = $row['birthdate'];
             $address[$size] = $row['address'];
             $weight[$size] = $row['weight'];
             $height[$size] = $row['height'];
+            $blood_pressure[$size] = $row['blood_pressure'];
             $date_attended[$size] = $row['date_attended'];
             $time_attended[$size] = $row['time_attended'];
             $patient_key[$size] = $row['patient_key'];
@@ -68,13 +76,27 @@
             $result3 = mysqli_query($db, $query3);
 
             if($result3){
-              for($j=0; $j<mysqli_num_rows($result3); $j++){
-                $row2 = mysqli_fetch_array($result3);
+                for($j=0; $j<mysqli_num_rows($result3); $j++){
+                    $row2 = mysqli_fetch_array($result3);
 
-                if($patient_key[$size] === $row2['patient_key']){
-                  $patient_status[$size] = $row2['status'];
+                    if($patient_key[$size] === $row2['patient_key']){
+                        $patient_status[$size] = $row2['status'];
+                        $bill_key = $row2['bill_key'];
+                    }
                 }
-              }
+            }
+
+            $query4 = "SELECT * FROM billing WHERE bill_key = '$bill_key'";
+            $result4 = mysqli_query($db, $query4);
+
+            if($result4){
+                for($j=0; $j<mysqli_num_rows($result4); $j++){
+                    $row3 = mysqli_fetch_array($result4);
+
+                    if($bill_key === $row3['bill_key']){
+                        $bill_status[$size] = $row3['bill_status'];
+                    }
+                }
             }
 
             $size++;
@@ -121,22 +143,51 @@
           <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
           <span class="nav-text">Dashboard</span>
         </a>
-        <a class="nav-link" href="patients.php">
-          <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-          <span class="nav-text">Patients</span>
-        </a>
-        <a class="nav-link" href="commands.php">
-          <span class="nav-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
-          <span class="nav-text">Commands</span>
-        </a>
-        <a class="nav-link" href="profile.html">
+        <?php
+          if($role === "Cashier"){
+            echo 
+                "
+                  <a class='nav-link' href='bills.php'>
+                    <span class='nav-icon'><i class='bi bi-person-plus' aria-hidden='true'></i></span>
+                    <span class='nav-text'>Bills</span>
+                  </a>
+                ";
+          }
+          else if($role === "Receptionist"){
+            echo 
+                "
+                  <a class='nav-link' href='patients.php'>
+                    <span class='nav-icon'><i class='bi bi-people' aria-hidden='true'></i></span>
+                    <span class='nav-text'>Patients</span>
+                  </a>
+                  <a class='nav-link' href='appointments.php'>
+                    <span class='nav-icon'><i class='bi bi-people' aria-hidden='true'></i></span>
+                    <span class='nav-text'>Appointments</span>
+                  </a>
+                  <a class='nav-link' href='commands.php'>
+                    <span class='nav-icon'><i class='bi bi-person-plus' aria-hidden='true'></i></span>
+                    <span class='nav-text'>Commands</span>
+                  </a>
+                ";
+          }
+          else{
+            echo 
+                "
+                  <a class='nav-link' href='patients.php'>
+                    <span class='nav-icon'><i class='bi bi-people' aria-hidden='true'></i></span>
+                    <span class='nav-text'>Patients</span>
+                  </a>
+                  <a class='nav-link' href='commands.php'>
+                    <span class='nav-icon'><i class='bi bi-person-plus' aria-hidden='true'></i></span>
+                    <span class='nav-text'>Commands</span>
+                  </a>
+                ";
+          }
+        ?>
+        <a class="nav-link" href="profile.php">
           <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
           <span class="nav-text">Profile</span>
         </a>
-        </a>
-        <a class="nav-link" href="settings.html">
-          <span class="nav-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
-          <span class="nav-text">Settings</span>
         </a>
       </nav>
 
@@ -174,27 +225,6 @@
             <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
               <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
             </button>
-            <div class="dropdown">
-              <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
-                <span class="notification-dot"></span>
-                <i class="bi bi-bell" aria-hidden="true"></i>
-              </button>
-              <div class="dropdown-menu dropdown-menu-end notification-menu">
-                <div class="dropdown-header fw-bold text-body">Notifications</div>
-                <a class="dropdown-item" href="users.html">
-                  <span class="notification-title">New user registered</span>
-                  <span class="notification-time">4 minutes ago</span>
-                </a>
-                <a class="dropdown-item" href="charts.html">
-                  <span class="notification-title">Revenue target reached</span>
-                  <span class="notification-time">32 minutes ago</span>
-                </a>
-                <a class="dropdown-item" href="settings.html">
-                  <span class="notification-title">Security review completed</span>
-                  <span class="notification-time">1 hour ago</span>
-                </a>
-              </div>
-            </div>
 
             <div class="dropdown">
               <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -207,8 +237,7 @@
                 ?>
               </button>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="profile.html">Profile</a></li>
-                <li><a class="dropdown-item" href="settings.html">Account settings</a></li>
+                <li><a class="dropdown-item" href="profile.php">Profile</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="logout.php">Sign out</a></li>
               </ul>
@@ -297,21 +326,26 @@
               <a class="btn btn-outline-secondary btn-sm" href="patients.php">Manage Patients</a>
             </div>
             <div class="table-responsive">
-              <table class="table align-middle mb-0">
+              <?php
+                if($role === "Receptionist" || $role === "Cashier"){
+              ?>
+              <table class='table align-middle mb-0'>
                 <thead>
                     <tr>
-                        <th scope="col">PATIENT'S ID</th>
-                        <th scope="col">FIRST NAME</th>
-                        <th scope="col">SECOND NAME</th>
-                        <th scope="col">LAST NAME</th>
-                        <th scope="col">PHONE</th>
-                        <th scope="col">ADDRESS</th>
-                        <th scope="col">WEIGHT</th>
-                        <th scope="col">HEIGHT</th>
-                        <th scope="col">DATE ADMITTED</th>
-                        <th scope="col">TIME ADMITTED</th>
-                        <th scope="col">STATUS</th>
-                        <th scope="col" class="text-end">ACTION</th>
+                        <th scope='col'>PATIENT'S ID</th>
+                        <th scope='col'>FIRST NAME</th>
+                        <th scope='col'>SECOND NAME</th>
+                        <th scope='col'>LAST NAME</th>
+                        <th scope='col'>GENDER</th>
+                        <th scope='col'>PHONE</th>
+                        <th scope='col'>EMERGENCY</th>
+                        <th scope='col'>BIRTH DATE</th>
+                        <th scope='col'>ADDRESS</th>
+                        <th scope='col'>DATE ADMITTED</th>
+                        <th scope='col'>TIME ADMITTED</th>
+                        <th scope='col'>PATIENT STATUS</th>
+                        <th scope='col'>ACTION</th>
+                        <th scope='col'>BILL STATUS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -327,10 +361,11 @@
                                                 <td>$firstname[$i]</td>
                                                 <td>$secondname[$i]</td>
                                                 <td>$lastname[$i]</td>
+                                                <td>$gender[$i]</td>
                                                 <td>$phone[$i]</td>
+                                                <td>$emergency[$i]</td>
+                                                <td>$birthdate[$i]</td>
                                                 <td>$address[$i]</td>
-                                                <td>$weight[$i]</td>
-                                                <td>$height[$i]</td>
                                                 <td>$date_attended[$i]</td>
                                                 <td>$time_attended[$i]</td>
                                         ";
@@ -339,16 +374,28 @@
                                             "
                                                     <td><span class='badge text-bg-success'>Attended</span></td>
                                                     <td>Admitted</td>
-                                                </tr>
                                             ";
                                     }
                                     else{
                                         echo 
                                             "
-                                                <td><span class='badge text-bg-warning'>Not Attended</span></td>
-                                                <td>Waiting Admission</td>
-                                            </tr>
+                                                  <td><span class='badge text-bg-warning'>Not Attended</span></td>
+                                                  <td>Waiting Admission</td>
                                             ";
+                                    }
+                                    if($bill_status[$i] === "paid"){
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-success'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
+                                    }
+                                    else{
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-warning'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
                                     }
                                 }
                             }
@@ -361,29 +408,41 @@
                                                 <td>$firstname[$i]</td>
                                                 <td>$secondname[$i]</td>
                                                 <td>$lastname[$i]</td>
-                                                <td>$email[$i]</td>
+                                                <td>$gender[$i]</td>
                                                 <td>$phone[$i]</td>
+                                                <td>$emergency[$i]</td>
+                                                <td>$birthdate[$i]</td>
                                                 <td>$address[$i]</td>
-                                                <td>$weight[$i]</td>
-                                                <td>$height[$i]</td>
                                                 <td>$date_attended[$i]</td>
                                                 <td>$time_attended[$i]</td>
                                         ";
-                                    if($patient_status[$i] === "Attended"){
+                                    if($patient_status[$i] === "fulfilled"){
                                         echo 
                                             "
-                                                    <td><span class='badge text-bg-success'>$patient_status[$i]</span></td>
-                                                    <td class='text-end'><a class='btn btn-light btn-sm' href='user-details.php?key=$patient_key[$i]'>View</a></td>
-                                                </tr>
+                                                    <td><span class='badge text-bg-success'>Attended</span></td>
+                                                    <td>Admitted</td>
                                             ";
                                     }
                                     else{
                                         echo 
                                             "
-                                                <td><span class='badge text-bg-warning'>$patient_status[$i]</span></td>
-                                                <td>Waiting Admission</td>
-                                            </tr>
+                                                  <td><span class='badge text-bg-warning'>Not Attended</span></td>
+                                                  <td>Waiting Admission</td>
                                             ";
+                                    }
+                                    if($bill_status[$i] === "paid"){
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-success'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
+                                    }
+                                    else{
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-warning'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
                                     }
                                 }
                             }
@@ -400,6 +459,152 @@
                 
                 </tbody>
               </table>
+              <?php
+                }
+                else{
+              ?>
+              <table class='table align-middle mb-0'>
+                <thead>
+                    <tr>
+                        <th scope='col'>PATIENT'S ID</th>
+                        <th scope='col'>FIRST NAME</th>
+                        <th scope='col'>SECOND NAME</th>
+                        <th scope='col'>LAST NAME</th>
+                        <th scope='col'>GENDER</th>
+                        <th scope='col'>PHONE</th>
+                        <th scope='col'>EMERGENCY</th>
+                        <th scope='col'>BIRTH DATE</th>
+                        <th scope='col'>ADDRESS</th>
+                        <th scope='col'>WEIGHT</th>
+                        <th scope='col'>HEIGHT</th>
+                        <th scope='col'>BLOOD PRESSURE (mmHg)</th>
+                        <th scope='col'>DATE ADMITTED</th>
+                        <th scope='col'>TIME ADMITTED</th>
+                        <th scope='col'>PATIENT STATUS</th>
+                        <th scope='col'>ACTION</th>
+                        <th scope='col'>BILL STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <?php
+                        if($size>0){
+                            if($size<5){
+                                for($i=$size-1; $i>=0; $i--){
+                                    echo 
+                                        "
+                                            <tr>
+                                                <td>$patient_ID[$i]</td>
+                                                <td>$firstname[$i]</td>
+                                                <td>$secondname[$i]</td>
+                                                <td>$lastname[$i]</td>
+                                                <td>$gender[$i]</td>
+                                                <td>$phone[$i]</td>
+                                                <td>$emergency[$i]</td>
+                                                <td>$birthdate[$i]</td>
+                                                <td>$address[$i]</td>
+                                                <td>$weight[$i]</td>
+                                                <td>$height[$i]</td>
+                                                <td>$blood_pressure[$i]</td>
+                                                <td>$date_attended[$i]</td>
+                                                <td>$time_attended[$i]</td>
+                                        ";
+                                    if($patient_status[$i] === "fulfilled"){
+                                        echo 
+                                            "
+                                                    <td><span class='badge text-bg-success'>Attended</span></td>
+                                                    <td>Admitted</td>
+                                            ";
+                                    }
+                                    else{
+                                        echo 
+                                            "
+                                                  <td><span class='badge text-bg-warning'>Not Attended</span></td>
+                                                  <td>Waiting Admission</td>
+                                            ";
+                                    }
+                                    if($bill_status[$i] === "paid"){
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-success'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
+                                    }
+                                    else{
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-warning'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
+                                    }
+                                }
+                            }
+                            else{
+                                for($i=$size-1; $i>=$size-5; $i--){
+                                    echo 
+                                        "
+                                            <tr>
+                                                <td>$patient_ID[$i]</td>
+                                                <td>$firstname[$i]</td>
+                                                <td>$secondname[$i]</td>
+                                                <td>$lastname[$i]</td>
+                                                <td>$gender[$i]</td>
+                                                <td>$phone[$i]</td>
+                                                <td>$emergency[$i]</td>
+                                                <td>$birthdate[$i]</td>
+                                                <td>$address[$i]</td>
+                                                <td>$weight[$i]</td>
+                                                <td>$height[$i]</td>
+                                                <td>$blood_pressure[$i]</td>
+                                                <td>$date_attended[$i]</td>
+                                                <td>$time_attended[$i]</td>
+                                        ";
+                                    if($patient_status[$i] === "fulfilled"){
+                                        echo 
+                                            "
+                                                    <td><span class='badge text-bg-success'>Attended</span></td>
+                                                    <td>Admitted</td>
+                                            ";
+                                    }
+                                    else{
+                                        echo 
+                                            "
+                                                  <td><span class='badge text-bg-warning'>Not Attended</span></td>
+                                                  <td>Waiting Admission</td>
+                                            ";
+                                    }
+                                    if($bill_status[$i] === "paid"){
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-success'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
+                                    }
+                                    else{
+                                      echo 
+                                          "
+                                                  <td><span class='badge text-bg-warning'>$bill_status[$i]</span></td>
+                                              </tr>
+                                          ";
+                                    }
+                                }
+                            }
+                        }
+                        else{
+                            echo 
+                                "
+                                    <tr>
+                                        <td style='text-align:center;' colspan='13'>No Patient Admitted yet</td>
+                                    </tr>
+                                ";
+                        }
+                    ?>
+                
+                </tbody>
+              </table>
+              <?php
+                }
+              ?>
             </div>
           </section>
         </div>

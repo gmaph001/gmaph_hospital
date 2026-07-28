@@ -158,6 +158,101 @@
 
         }
 
+        public function update_profile(){
+            $db = parent::link_db();
+            $msg = "none";
+
+            $userkey = $_SESSION['userkey'];
+
+            $firstname = $_POST['firstname'];
+            $secondname = $_POST['secondname'];
+            $lastname = $_POST['lastname'];
+            $phone = $_POST['phone'];
+
+            $photofile = $_FILES['photo']['tmp_name'];
+            $photoname = $_FILES['photo']['name'];
+            if($photoname != NULL){
+                $photo = "../media/images/prof_pics/".$photoname;
+                $photo2 = "media/images/prof_pics/".$photoname;
+
+                $success = move_uploaded_file($photofile, $photo);
+
+                if($success){
+                    $query = "UPDATE admin SET firstname = '$firstname', secondname = '$secondname', lastname = '$lastname', phone = '$phone', photo = '$photo2' WHERE admin_key = '$userkey'";
+                    $result = mysqli_query($db, $query);
+
+                    if($result){
+                        $msg = "success";
+                    }
+                    else{
+                        $msg = "Failed to update user!";
+                    }
+                }
+                else{
+                    $msg = "Failed to upload profile photo!";
+                }
+            }
+            else{
+                $photo2 = "media/images/prof_pics/login.png";
+
+                $query = "UPDATE admin SET firstname = '$firstname', secondname = '$secondname', lastname = '$lastname', phone = '$phone', photo = '$photo2' WHERE admin_key = '$userkey'";
+                $result = mysqli_query($db, $query);
+
+                if($result){
+                    $msg = "success";
+                }
+                else{
+                    $msg = "Failed to update user!";
+                }
+
+            }
+            
+
+            return $msg;
+        }
+
+        public function update_password(){
+            $db = parent::link_db();
+            $msg = "none";
+
+            $userkey = $_SESSION['userkey'];
+
+            $old = $_POST['oldpassword'];
+            $new = $_POST['password'];
+
+            $query = "SELECT * FROM admin WHERE admin_key = '$userkey'";
+            $result = mysqli_query($db, $query);
+
+            if($result){
+                for($i=0; $i<mysqli_num_rows($result); $i++){
+                    $row = mysqli_fetch_array($result);
+
+                    $hashed = $row['password'];
+                }
+            }
+
+            $check = password_verify($old, $hashed);
+
+            if($check){
+                $password = password_hash($new, PASSWORD_DEFAULT);
+
+                $query2 = "UPDATE admin SET password = '$password' WHERE admin_key = '$userkey'";
+                $result2 = mysqli_query($db, $query2);
+
+                if($result2){
+                    $msg = "success";
+                }
+                else{
+                    $msg = "Failed to update password!";
+                }
+            }
+            else{
+                $msg = "Incorrect Old Password";
+            }
+
+            return $msg;
+        }
+
 
         public function check_session(){
 

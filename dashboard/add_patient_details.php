@@ -10,9 +10,9 @@
 
     $message = "";
 
-    $admin = new Patient();
+    $patient = new Patient();
 
-    $msg = $admin->addPatient();
+    $msg = $patient->addPatient();
 
     if($msg === "success"){
         header("location: patients.php");

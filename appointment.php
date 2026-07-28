@@ -1,3 +1,51 @@
+<?php
+
+  require_once "dashboard/connection.php";
+
+  $conn = new Link();
+  $db = $conn->connect();
+
+  $departments = [];
+    $size = 0;
+
+    $departments2 = [];
+    $size2 = 0;
+
+    $query2 = "SELECT * FROM medical_officers";
+    $result2 = mysqli_query($db, $query2);
+
+    if(mysqli_num_rows($result2)>0){
+        for($i=0; $i<mysqli_num_rows($result2); $i++){
+            $row = mysqlI_fetch_array($result2);
+
+            if($row['department'] !== "Receptionist" && $row['department'] !== "Pharmacist" && $row['department'] !== "Nurse" && $row['department'] !== "Cashier"){
+                $departments[$size] = $row['department'];
+                $size++;
+            }
+        }
+    }
+
+    for($i=0; $i<$size; $i++){
+        if($size2 == 0){
+            $departments2[$size2] = $departments[$i];
+            $size2++;
+        }
+        else{
+            $check = false;
+            for($j=0; $j<$size2; $j++){
+                if($departments[$i] === $departments2[$j]){
+                    $check = true;
+                    break;
+                }
+            }
+            if(!$check){
+                $departments2[$size2] = $departments[$i];
+                $size2++;
+            }
+        }
+    }
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -79,7 +127,7 @@
             <ul>
               <li><a href="department-details.html">Department Details</a></li>
               <li><a href="service-details.html">Service Details</a></li>
-              <li><a href="appointment.html" class="active">Appointment</a></li>
+              <li><a href="appointment.php" class="active">Appointment</a></li>
               <li><a href="testimonials.html">Testimonials</a></li>
               <li><a href="faq.html">Frequently Asked Questions</a></li>
               <li><a href="gallery.html">Gallery</a></li>
@@ -170,10 +218,16 @@
               </div>
 
               <div class="appointment-form" data-aos="fade-up" data-aos-delay="400">
-                <form action="forms/book-appointment.php" method="post" class="php-email-form">
+                <form action="book-appointment.php" method="post" class="php-email-form">
                   <div class="row gy-4">
                     <div class="col-md-6">
-                      <input type="text" name="name" class="form-control" placeholder="Full Name" required="">
+                      <input type="text" name="firstname" class="form-control" placeholder="First Name" required="">
+                    </div>
+                    <div class="col-md-6">
+                      <input type="text" name="secondname" class="form-control" placeholder="Second Name" required="">
+                    </div>
+                    <div class="col-md-6">
+                      <input type="text" name="lastname" class="form-control" placeholder="Last Name" required="">
                     </div>
                     <div class="col-md-6">
                       <input type="email" name="email" class="form-control" placeholder="Email Address" required="">
@@ -184,39 +238,29 @@
                     <div class="col-md-6">
                       <select name="department" class="form-select" required="">
                         <option value="">Select Department</option>
-                        <option value="general">General Consultation</option>
-                        <option value="cardiology">Cardiology</option>
-                        <option value="neurology">Neurology</option>
-                        <option value="orthopedics">Orthopedics</option>
-                        <option value="pediatrics">Pediatrics</option>
-                        <option value="dermatology">Dermatology</option>
-                        <option value="oncology">Oncology</option>
+                        <?php
+                        
+                          for($i=0; $i<$size2; $i++){
+                            echo 
+                              "
+                                <option value='$departments2[$i]'>$departments2[$i]</option>
+                              ";
+                          }
+
+                        ?>
+
                       </select>
                     </div>
                     <div class="col-md-6">
-                      <input type="date" name="date" class="form-control" required="">
-                    </div>
-                    <div class="col-md-6">
-                      <select name="doctor" class="form-select" required="">
-                        <option value="">Select Doctor</option>
-                        <option value="dr-sarah-johnson">Dr. Sarah Johnson</option>
-                        <option value="dr-michael-chen">Dr. Michael Chen</option>
-                        <option value="dr-emily-davis">Dr. Emily Davis</option>
-                        <option value="dr-robert-smith">Dr. Robert Smith</option>
-                        <option value="dr-lisa-brown">Dr. Lisa Brown</option>
-                        <option value="dr-david-wilson">Dr. David Wilson</option>
-                        <option value="dr-maria-rodriguez">Dr. Maria Rodriguez</option>
-                      </select>
+                      <input type="date" name="date" id="choice" class="form-control" required="" onchange="checkdate()">
+                      <p class="alert" id="datealert" style="display: none; color: red; font-size: 08pt;"></p>
                     </div>
                     <div class="col-12">
-                      <textarea name="message" class="form-control" rows="4"
-                        placeholder="Additional notes or symptoms (optional)"></textarea>
+                      <textarea name="address" class="form-control" rows="4"
+                        placeholder="Enter your address..."></textarea>
                     </div>
                     <div class="col-12">
-                      <div class="loading">Loading</div>
-                      <div class="error-message"></div>
-                      <div class="sent-message">Your appointment has been scheduled. Thank you!</div>
-                      <button type="submit" class="btn-book">Book Appointment Now</button>
+                      <button type="submit" name="submit" onclick="checkInputs()" class="btn-book">Book Appointment Now</button>
                     </div>
                   </div>
                 </form>
@@ -254,7 +298,7 @@
               <div class="contact-info mt-5">
                 <div class="contact-item">
                   <i class="bi bi-geo-alt"></i>
-                  <span>1842 Maple Avenue, Portland, Oregon 97204</span>
+                  <span>Dar es Salaam, Tanzania</span>
                 </div>
                 <div class="contact-item">
                   <i class="bi bi-telephone"></i>
@@ -262,7 +306,7 @@
                 </div>
                 <div class="contact-item">
                   <i class="bi bi-envelope"></i>
-                  <span>gmaphtechnologies@gmail.com</span>
+                  <span>gmaphtech@gmail.com</span>
                 </div>
               </div>
             </div>
@@ -293,7 +337,7 @@
                       <a href="departments.html">Neurology</a>
                       <a href="departments.html">Pediatrics</a>
                       <a href="departments.html">Orthopedics</a>
-                      <a href="appointment.html">Emergency Care</a>
+                      <a href="appointment.php">Emergency Care</a>
                     </nav>
                   </div>
                 </div>
@@ -303,7 +347,7 @@
                     <h6>Patients</h6>
                     <nav class="footer-nav">
                       <a href="faq.html">Patient FAQ</a>
-                      <a href="appointment.html">Book Appointment</a>
+                      <a href="appointment.php">Book Appointment</a>
                       <a href="gallery.html">Facility Tour</a>
                       <a href="services.html">Health Screening</a>
                       <a href="contact.html">Visitor Info</a>
@@ -315,7 +359,7 @@
                   <div class="nav-column">
                     <h6>Connect</h6>
                     <nav class="footer-nav">
-                      <a href="appointment.html">Schedule Visit</a>
+                      <a href="appointment.php">Schedule Visit</a>
                       <a href="contact.html">Contact Us</a>
                       <a href="contact.html">Get Support</a>
                       <a href="about.html">Careers</a>
@@ -349,14 +393,6 @@
                 <a href="privacy.html">Privacy Policy</a>
                 <a href="terms.html">Terms of Service</a>
                 <a href="privacy.html">Cookie Policy</a>
-                <div class="credits">
-                  <!-- All the links in the footer should remain intact. -->
-                  <!-- You can delete the links only if you've purchased the pro version. -->
-                  <!-- Licensing information: https://bootstrapmade.com/license/ -->
-                  <!-- Purchase the pro version with working PHP/AJAX contact form: [buy-url] -->
-                  Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>. Distributed by <a
-                    href="https://themewagon.com" target="_blank">ThemeWagon</a>
-                </div>
               </div>
             </div>
 
@@ -376,7 +412,7 @@
 
   <!-- Vendor JS Files -->
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/php-email-form/validate.js"></script>
+  <!-- <script src="assets/vendor/php-email-form/validate.js"></script> -->
   <script src="assets/vendor/aos/aos.js"></script>
   <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
   <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
@@ -384,6 +420,63 @@
 
   <!-- Main JS File -->
   <script src="assets/js/main.js"></script>
+  <script>
+    function checkdate(){
+      let choice = document.getElementById("choice").value;
+      let tar = new Date();
+
+      let year = tar.getFullYear().toString();
+      let month = tar.getMonth();
+      month++;
+      if(month<10){
+          month = "0"+month;
+      }
+      month.toString();
+      let day = tar.getDate();
+      if(day<10){
+          day = "0"+day;
+      }
+      day.toString();
+
+      let today = year+month+day;
+
+      let tarehe = parseInt(today, 10);
+
+      let theday = ""
+
+      for(let i=0; i<choice.length; i++){
+          if(choice[i] === "-"){
+              continue;
+          }
+          else{
+              theday += choice[i]
+          }
+      }
+
+      theday = parseInt(theday, 10);
+
+      let result = theday - today;
+      console.log(result)
+
+      if(result>=0){
+          document.getElementById("datealert").innerHTML = ""
+          document.getElementById("datealert").style.display = "none";
+          return true;
+      }
+      else{
+          document.getElementById("datealert").innerHTML = "Invalid Date"
+          document.getElementById("datealert").style.display = "block";
+          return false;
+      }
+    }
+
+    function checkInputs(){
+      if(!checkdate()){
+        event.preventDefault();
+        alert("Invalid Date");
+      }
+    }
+  </script>
 
 </body>
 
