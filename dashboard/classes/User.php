@@ -13,8 +13,11 @@
             $username = mysqli_real_escape_string($db, $username);
             $password = mysqli_real_escape_string($db, $password);
 
-            $query = "SELECT * FROM admin";
-            $result = mysqli_query($db, $query);
+            $stmt = $db->prepare("SELECT * FROM admin WHERE username = ? OR email = ?");
+            $stmt->bind_param('ss', $username, $username);
+            $stmt->execute();
+
+            $result = $stmt->get_result();
 
             $check = false;
             $msg = "none";

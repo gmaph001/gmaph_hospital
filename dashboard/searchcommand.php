@@ -29,7 +29,7 @@
 
         $userkey = $_SESSION['userkey'];
         $token = $_SESSION['ses_token'];
-        $input = $_POST['input'];
+        $input = "%".$_POST['input']."%";
 
         $patient_key = [];
         $name = [];
@@ -63,8 +63,10 @@
             }
         }
 
-        $query0 = "SELECT * FROM patients WHERE firstname LIKE '{$input}%' OR secondname LIKE '{$input}%' OR lastname LIKE '{$input}%'";
-        $result0 = mysqli_query($db, $query0);
+        $stmt = $db->prepare("SELECT * FROM patients WHERE firstname LIKE ? OR secondname LIKE ? OR lastname LIKE ?");
+        $stmt->bind_param('sss', $input, $input, $input);
+        $stmt->execute();
+        $result0 = $stmt->get_result();
 
         if(mysqli_num_rows($result0)>0){
             for($i=0; $i<mysqli_num_rows($result0); $i++){

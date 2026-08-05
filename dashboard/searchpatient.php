@@ -29,7 +29,7 @@
 
         $userkey = $_SESSION['userkey'];
         $token = $_SESSION['ses_token'];
-        $input = $_POST['input'];
+        $input = $_POST['input']."%";
 
         $patient_ID = [];
         $firstname = [];
@@ -64,8 +64,11 @@
             }
         }
 
-        $query2 = "SELECT * FROM patients WHERE patient_ID LIKE '{$input}%' OR firstname LIKE '{$input}%' OR secondname LIKE '{$input}%' OR lastname LIKE '{$input}%'";
-        $result2 = mysqli_query($db, $query2);
+        $query2 = "SELECT * FROM patients WHERE patient_ID LIKE ? OR firstname LIKE ? OR secondname LIKE ? OR lastname LIKE ?";
+        $stmt = $db->prepare($query2);
+        $stmt->bind_param('ssss', $input, $input, $input, $input);
+        $stmt->execute();
+        $result2 = $stmt->get_result();
 
         if(mysqli_num_rows($result2)>0){
             for($i=0; $i<mysqli_num_rows($result2); $i++){
@@ -86,20 +89,20 @@
                 $date_attended[$size] = $row['date_attended'];
                 $time_attended[$size] = $row['time_attended'];
                 $patient_key[$size] = $row['patient_key'];
+                $bill_key = 0;
 
-                $query3 = "SELECT * FROM patient_history";
+                $query3 = "SELECT * FROM patient_history WHERE patient_key = '$patient_key[$size]'";
                 $result3 = mysqli_query($db, $query3);
 
                 if($result3){
                     for($j=0; $j<mysqli_num_rows($result3); $j++){
                         $row2 = mysqli_fetch_array($result3);
 
-                        if($patient_key[$size] === $row2['patient_key']){
-                            if($row2['command'] === "Admission" || $row2['command'] === "Re-Admission"){
-                                $patient_status[$size] = $row2['status'];
-                                $bill_key = $row2['bill_key'];
-                            }
+                        if($row2['command'] === "Admission" || $row2['command'] === "Re-Admission"){
+                            $patient_status[$size] = $row2['status'];
+                            $bill_key = $row2['bill_key'];
                         }
+                        
                     }
                 }
 
