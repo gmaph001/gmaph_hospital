@@ -137,9 +137,11 @@
                 }
 
                 if(!$duplicate){
-                    $query = "INSERT INTO admin(username, firstname, secondname, lastname, email, phone, password, photo, role, status, admin_key, admin_token) VALUES('$username', '$firstname', '$secondname', '$lastname', '$email', '$phone', '$password', '$photo', '$role', '$status', '$key', '$token')";
+                    $query = "INSERT INTO admin(username, firstname, secondname, lastname, email, phone, password, photo, role, status, admin_key, admin_token) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-                    $result = mysqli_query($db, $query);
+                    $stmt = $db->prepare($query);
+                    $stmt->bind_param("ssssssssssss", $username, $firstname, $secondname, $lastname, $email, $phone, $password, $photo, $role, $status, $key, $token);
+                    $result = $stmt->execute();
 
                     if($result){
                         session_start();
