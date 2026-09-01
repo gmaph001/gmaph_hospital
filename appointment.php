@@ -11,17 +11,26 @@
     $departments2 = [];
     $size2 = 0;
 
-    $query2 = "SELECT * FROM medical_officers";
+    $query2 = "SELECT * FROM admin WHERE role = 'Doctor'";
     $result2 = mysqli_query($db, $query2);
 
     if(mysqli_num_rows($result2)>0){
         for($i=0; $i<mysqli_num_rows($result2); $i++){
             $row = mysqlI_fetch_array($result2);
 
-            if($row['department'] !== "Receptionist" && $row['department'] !== "Pharmacist" && $row['department'] !== "Nurse" && $row['department'] !== "Cashier"){
-                $departments[$size] = $row['department'];
-                $size++;
+            $key = $row['admin_key'];
+
+            $query3 = "SELECT * FROM medical_officers WHERE admin_key = '$key'";
+            $result3 = mysqli_query($db, $query3);
+
+            if(mysqli_num_rows($result3)>0){
+              for($j=0; $j<mysqli_num_rows($result3); $j++){
+                $row2 = mysqli_fetch_array($result3);
+
+                $departments[$size] = $row2['department'];
+              }
             }
+            $size++;
         }
     }
 
