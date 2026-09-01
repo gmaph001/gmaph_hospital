@@ -54,7 +54,7 @@
         for($i=0; $i<mysqli_num_rows($result2); $i++){
             $row = mysqli_fetch_array($result2);
 
-            if($row['issued_by'] === $userkey || $row['issued_to'] === $userkey){
+            if($row['issued_by'] == $userkey || $row['issued_to'] == $userkey){
                 $patient_key[$size] = $row['patient_key'];
 
                 $query3 = "SELECT * FROM patients";
@@ -190,7 +190,7 @@
                                 <span class='nav-icon'><i class='bi bi-people' aria-hidden='true'></i></span>
                                 <span class='nav-text'>Patients</span>
                             </a>
-                            <a class='nav-link' href='commands.php'>
+                            <a class='nav-link active' href='commands.php'>
                                 <span class='nav-icon'><i class='bi bi-person-plus' aria-hidden='true'></i></span>
                                 <span class='nav-text'>Commands</span>
                             </a>
@@ -338,7 +338,7 @@
                                                         ";
                                                     if($role !== "Receptionist"){
                                                         if($status[$i] === "not fulfilled"){
-                                                            if($admin2[$i] === $userkey){
+                                                            if($admin2[$i] == $userkey){
                                                                 echo 
                                                                     "
                                                                             <td><span class='badge text-bg-warning'>$status[$i]</span></td>

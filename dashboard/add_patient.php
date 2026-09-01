@@ -263,12 +263,12 @@
                                     </div>
                                     <div class='col-md-6'>
                                         <label class='form-label' for='formName'>Phone Number</label>
-                                        <input type='text' name='phone' class='form-control' id='regPhone' placeholder="0710 000 000" required onkeyup="checkPhoneNumber()">
+                                        <input type='tel' name='phone' class='form-control' id='regPhone' placeholder="0710 000 000" required onkeyup="checkPhoneNumber()">
                                         <div class='invalid-feedback' id='phoneAlert'></div>
                                     </div>
                                     <div class='col-md-6'>
                                         <label class='form-label' for='formName'>Emergency Contact</label>
-                                        <input type='text' name='emergency' class='form-control' id='emgPhone' placeholder="0710 000 000" required onkeyup="checkPhoneNumber2()">
+                                        <input type='tel' name='emergency' class='form-control' id='emgPhone' placeholder="0710 000 000" required onkeyup="checkPhoneNumber2()">
                                         <div class='invalid-feedback' id='emgAlert'></div>
                                     </div>
                                     <div class='col-md-6'>
@@ -350,9 +350,6 @@
         document.getElementById("d_attend").value = today;
         document.getElementById("t_attend").value = time;
 
-        console.log(today);
-        console.log(time);
-
         function checkPhoneNumber(){
             let numbfield = document.getElementById("regPhone");
             let numb = document.getElementById("regPhone").value;
@@ -360,10 +357,18 @@
             let size = numb.length;
             if(!isNaN(numb)){
                 if(size == 10){
-                    phonealert.style.display = "none";
-                    console.log(size);
-                    return true;
-                    
+                    valid = true;
+                    for(let i=0; i<10; i++){
+                        if(isNaN(numb[i])){
+                            valid = false;
+                            break;
+                        }
+                    }
+                    if(valid){
+                        phonealert.style.display = "none";
+                        console.log(size);
+                        return true;
+                    }       
                 }
                 else{
                     phonealert.style.display = "block";
@@ -376,7 +381,6 @@
                 phonealert.innerHTML = "Invalid phone Number!";
                 return false;
             }
-            console.log(size);
         }
 
         function checkPhoneNumber2(){

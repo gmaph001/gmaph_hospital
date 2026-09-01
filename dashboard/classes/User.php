@@ -79,6 +79,8 @@
             $role = $_POST['role'];
             $phone = $_POST['phone'];
             $status = "Approved";
+            $date = $_POST['date'];
+            $time = $_POST['time'];
             $check = False;
             $msg = "none";
 
@@ -137,10 +139,10 @@
                 }
 
                 if(!$duplicate){
-                    $query = "INSERT INTO admin(username, firstname, secondname, lastname, email, phone, password, photo, role, status, admin_key, admin_token) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    $query = "INSERT INTO admin(username, firstname, secondname, lastname, email, phone, password, photo, role, status, date_joined, time_joined, admin_key, admin_token) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
                     $stmt = $db->prepare($query);
-                    $stmt->bind_param("ssssssssssss", $username, $firstname, $secondname, $lastname, $email, $phone, $password, $photo, $role, $status, $key, $token);
+                    $stmt->bind_param("ssssssssssssss", $username, $firstname, $secondname, $lastname, $email, $phone, $password, $photo, $role, $status, $date, $time, $key, $token);
                     $result = $stmt->execute();
 
                     if($result){

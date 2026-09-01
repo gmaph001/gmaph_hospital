@@ -39,10 +39,44 @@
                 $role2 = $row['role'];
                 $status = $row['status'];
                 $photo2 = $row['photo'];
+                $join_date = $row['date_joined'];
+                $join_time = $row['time_joined'];
             }
         }
     }
     $name = $firstname." ".$secondname." ".$lastname;
+
+    if($status === "Approved"){
+        $query2 = "SELECT * FROM medical_officers WHERE admin_key = '$key'";
+        $result2 = mysqli_query($db, $query2);
+
+        if($result2){
+            for($i=0; $i<mysqli_num_rows($result2); $i++){
+                $row = mysqli_fetch_array($result2);
+
+                $birthdate = $row['birthdate'];
+                $rank = $row['status'];
+                $department = $row['department'];
+            }
+        }
+    }
+
+    $departments = [];
+    $size = 0;
+
+    $query3 = "SELECT * FROM departments";
+    $result3 = mysqli_query($db, $query3);
+
+    if($result3){
+        for($i=0; $i<mysqli_num_rows($result3); $i++){
+            $row = mysqli_fetch_array($result3);
+
+            if($row['dept_title'] === "Doctor"){
+                $departments[$size] = $row['dept_name'];
+                $size++;
+            }
+        }
+    }
 
     if($status2 === "Approved"){
         if($role !== "Director"){
@@ -89,13 +123,13 @@
                     <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
                     <span class="nav-text">Dashboard</span>
                 </a>
+                <a class="nav-link" href="department.php" aria-current="page">
+                    <span class="nav-icon"><i class="bi bi-house" aria-hidden="true"></i></span>
+                    <span class="nav-text">Departments</span>
+                </a>
                 <a class="nav-link active" href="users.php" aria-current="page">
                     <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
                     <span class="nav-text">Users</span>
-                </a>
-                <a class="nav-link" href="add-user.html">
-                    <span class="nav-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
-                    <span class="nav-text">Add User</span>
                 </a>
                 <a class="nav-link" href="profile.php">
                     <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
@@ -210,6 +244,18 @@
                                             <div><span>Phone</span><strong>$phone</strong></div>
                                             <div><span>Role</span><strong>$role2</strong></div>
                                         ";
+
+                                    if($status === "Approved"){
+                                        echo 
+                                            "
+                                                <div><span>Department</span><strong>$department</strong></div>
+                                                <div><span>Rank</span><strong>$rank</strong></div>
+                                                <div><span>Birthdate</span><strong>$birthdate</strong></div>
+                                                <div><span>Rank</span><strong>$rank</strong></div>
+                                                <div><span>DOA</span><strong>$join_date</strong></div>
+                                                <div><span>TOA</span><strong>$join_time</strong></div>
+                                            ";
+                                    }
                                 ?>
                             </div>
                         </div>
@@ -228,23 +274,27 @@
                                 <div class='row g-3'>
                                     <?php
                                         if($role2 === "Doctor"){
-                                            echo
+                                            echo 
                                                 "
                                                     <div class='col-md-6'>
                                                         <label class='form-label' for='formPlan'>Department</label>
-                                                        <select name='department' class='form-select' id='formPlan' required>
-                                                            <option value=''>Choose Department</option>
-                                                            <option value='General'>General</option>
-                                                            <option value='Urology'>Urology</option>
-                                                            <option value='Neurology'>Neurology</option>
-                                                            <option value='Surgery'>Surgery</option>
-                                                            <option value='Pediatrician'>Pediatrician</option>
-                                                            <option value='Cardiology'>Cardiology</option>
+                                                        <select name='name' class='form-select' id='formPlan' required>
+                                                            <option value=''>Choose Department</option>";
+                                            for($i=0; $i<$size; $i++){
+                                                echo 
+                                                    "
+                                                        <option value='$departments[$i]'>$departments[$i]</option>
+                                                    ";
+                                            }
+                                            echo
+                                                "
+                                                            
                                                         </select>
-                                                        <div class='invalid-feedback'>Choose a plan.</div>
+                                                        <div class='invalid-feedback'>Choose Status.</div>
                                                     </div>
                                                 ";
                                         }
+
                                     ?>
                                     <div class='col-md-6'>
                                         <label class='form-label' for='formPlan'>Status</label>
@@ -270,8 +320,11 @@
                                         <input type='date' name='birthdate' class='form-control' id='birth' required onchange='checkAge()'>
                                         <div class='invalid-feedback' id='birthalert'>Birthdate is required.</div>
                                     </div>
+                                    <input type="text" name="date" style="display: none;" id="d_attend">
+                                    <input type="text" name="time" style="display: none;" id="t_attend">
                                 </div>
                                 <div class='d-flex justify-content-end mt-4'>
+                                    <?php echo "<a href='reject_confirm.php?key=$key' class='btn btn-danger' style='margin-right: 7vw;'><i class='bi bi-exclamation-triangle' aria-hidden='true'></i>Reject Application</a>";?>
                                     <button class='btn btn-primary' type='submit' name='approve' onclick='checkApproval()'><i class='bi bi-send' aria-hidden='true'></i> Submit Form</button>
                                 </div>
                             </form>
@@ -302,6 +355,35 @@
     <script src="assets/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/main.js"></script>
     <script>
+
+        let date = new Date();
+
+        let year = date.getFullYear();
+        let month = date.getMonth();
+        month++;
+        if(month<10){
+            month = "0"+month;
+        }
+        let day = date.getDate();
+        if(day<10){
+            day = "0"+day;
+        }
+
+        let today = year+"-"+month+"-"+day;
+
+        let hr = date.getHours();
+        if(hr<10){
+            hr = "0"+hr
+        }
+        let min = date.getMinutes();
+        if(min<10){
+            min = "0"+min;
+        }
+
+        let time = hr+":"+min;
+
+        document.getElementById("d_attend").value = today;
+        document.getElementById("t_attend").value = time;
 
         function licenseCheck(){
             let leseni = document.getElementById("leseni").value;

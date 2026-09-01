@@ -363,9 +363,6 @@
         document.getElementById("d_attend").value = today;
         document.getElementById("t_attend").value = time;
 
-        console.log(today);
-        console.log(time);
-
     </script>
 </body>
 </html>

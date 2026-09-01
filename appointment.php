@@ -136,7 +136,7 @@
             </ul>
             </li>
             <li><a href="contact.html">Contact</a></li>
-            <li><a href="login.html">Login</a></li>
+            <li><a href="login.php">Login</a></li>
           </ul>
           <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
         </nav>
@@ -230,10 +230,11 @@
                       <input type="text" name="lastname" class="form-control" placeholder="Last Name" required="">
                     </div>
                     <div class="col-md-6">
-                      <input type="email" name="email" class="form-control" placeholder="Email Address" required="">
+                      <input type="email" name="email" class="form-control" placeholder="Email: example@email.com" required="">
                     </div>
                     <div class="col-md-6">
-                      <input type="tel" name="phone" class="form-control" placeholder="Phone Number" required="">
+                      <input type="tel" name="phone" class="form-control" id="regPhone" placeholder="Phone: 07XXXXXXXX" required="" onkeyup="checkPhoneNumber()">
+                      <p class="alert" id="phoneAlert" style="display: none; color: red; font-size: 08pt;"></p>
                     </div>
                     <div class="col-md-6">
                       <select name="department" class="form-select" required="">
@@ -456,7 +457,6 @@
       theday = parseInt(theday, 10);
 
       let result = theday - today;
-      console.log(result)
 
       if(result>=0){
           document.getElementById("datealert").innerHTML = ""
@@ -470,10 +470,47 @@
       }
     }
 
+    function checkPhoneNumber(){
+      let numbfield = document.getElementById("regPhone");
+      let numb = document.getElementById("regPhone").value;
+      let phonealert = document.getElementById("phoneAlert");
+      let size = numb.length;
+      if(!isNaN(numb)){
+        if(size == 10){
+          valid = true;
+          for(let i=0; i<10; i++){
+            if(isNaN(numb[i])){
+              valid = false;
+              break;
+            }
+          }
+          if(valid){
+              phonealert.style.display = "none";
+              console.log(size);
+              return true;
+          }       
+        }
+        else{
+            phonealert.style.display = "block";
+            phonealert.innerHTML = "Invalid phone Number!";
+            return false;
+        }
+      }
+      else{
+          phonealert.style.display = "block";
+          phonealert.innerHTML = "Invalid phone Number!";
+          return false;
+      }
+    }
+
     function checkInputs(){
       if(!checkdate()){
         event.preventDefault();
         alert("Invalid Date");
+      }
+      if(!checkPhoneNumber()){
+        event.preventDefault();
+        alert("Invalid Phone Number!");
       }
     }
   </script>

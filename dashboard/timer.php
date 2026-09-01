@@ -8,7 +8,7 @@
         });
 
         history.pushState(null, null, location.href);
-        history.replaceState(null, null, "login.html");
+        history.replaceState(null, null, "login.php");
         window.onpopstate = function () {
             history.go(1);
         };

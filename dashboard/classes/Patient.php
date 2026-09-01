@@ -59,8 +59,10 @@
                     }
                 }
 
-                $query = "INSERT INTO patients(firstname, secondname, lastname, gender, phone, emergency_contact, birthdate, address, patient_status, date_attended, time_attended, patient_key, admin_key) VALUES('$firstname', '$secondname', '$lastname', '$gender', '$phone', '$emergency', '$birthdate', '$address', '$status', '$date_attended', '$time_attended', '$key', '$admin_key')";
-                $result = mysqli_query($db, $query);
+                $query = "INSERT INTO patients(firstname, secondname, lastname, gender, phone, emergency_contact, birthdate, address, patient_status, date_attended, time_attended, patient_key, admin_key) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                $stmt = $db->prepare($query);
+                $stmt->bind_param("sssssssssssss", $firstname, $secondname, $lastname, $gender, $phone, $emergency, $birthdate, $address, $status, $date_attended, $time_attended, $key, $admin_key);
+                $result = $stmt->execute();
 
                 if($result){
                     $query2 = "SELECT * FROM medical_officers";
@@ -119,9 +121,22 @@
                     $key2 = rand(100000000, 999999999);
 
                     $issued_to = $doctors[0];
-                    $amount = 5000;
+                    $command = "Admission";
 
-                    $query4 = "INSERT INTO patient_history(patient_key, command, issued_by, issued_to, amount, command_date, command_time, status, bill_key) VALUES('$key', 'Admission', '$admin_key', '$issued_to', '$amount', '$date_attended', '$time_attended', 'not fulfilled', '$key2')";
+                    $query00 = "SELECT * FROM services";
+                    $result00 = mysqli_query($db, $query00);
+
+                    if(mysqli_num_rows($result00)>0){
+                        for($i=0; $i<mysqli_num_rows($result00); $i++){
+                            $row = mysqli_fetch_array($result00);
+
+                            if($row['service_name'] === $command){
+                                $amount = $row['service_price'];
+                            }
+                        }
+                    }
+
+                    $query4 = "INSERT INTO patient_history(patient_key, command, issued_by, issued_to, amount, command_date, command_time, status, bill_key) VALUES('$key', '$command', '$admin_key', '$issued_to', '$amount', '$date_attended', '$time_attended', 'not fulfilled', '$key2')";
 
                     $result4 = mysqli_query($db, $query4);
 
@@ -219,8 +234,10 @@
 
             $doctor = $doctors[0];
 
-            $query = "INSERT INTO appointments(firstname, secondname, lastname, email, phone, address, doctor, department, appoint_date, status, appoint_key) VALUES ('$firstname', '$secondname', '$lastname', '$email', '$phone', '$address', '$doctor', '$department', '$appoint_date', '$status', '$key')";
-            $result = mysqli_query($db, $query);
+            $query = "INSERT INTO appointments(firstname, secondname, lastname, email, phone, address, doctor, department, appoint_date, status, appoint_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+            $stmt = $db->prepare($query);
+            $stmt->bind_param("sssssssssss", $firstname, $secondname, $lastname, $email, $phone, $address, $doctor, $department, $appoint_date, $status, $key);
+            $result = $stmt->execute();
 
             if($result){
                 $msg = "success";
@@ -288,7 +305,20 @@
 
             if($exists){
                 $command = "Re-Admission";
-                $amount = 0;
+
+                $query00 = "SELECT * FROM services";
+                $result00 = mysqli_query($db, $query00);
+
+                if(mysqli_num_rows($result00)>0){
+                    for($i=0; $i<mysqli_num_rows($result00); $i++){
+                        $row = mysqli_fetch_array($result00);
+
+                        if($row['service_name'] === $command){
+                            $amount = $row['service_price'];
+                        }
+                    }
+                }
+
                 $status = "not fulfilled";
                 $key2 = rand(100000000, 999999999);
 
@@ -328,14 +358,27 @@
 
                 if($result){
                     $key2 = rand(100000000, 999999999);
-                    $amount = 5000;
+                    $command = "Admission";
 
-                    $query4 = "INSERT INTO patient_history(patient_key, command, issued_by, issued_to, amount, command_date, command_time, status, bill_key) VALUES('$key', 'Admission', '$userkey', '$doctor', '$amount', '$date', '$time', 'not fulfilled', '$key2')";
+                    $query00 = "SELECT * FROM services";
+                    $result00 = mysqli_query($db, $query00);
+
+                    if(mysqli_num_rows($result00)>0){
+                        for($i=0; $i<mysqli_num_rows($result00); $i++){
+                            $row = mysqli_fetch_array($result00);
+
+                            if($row['service_name'] === $command){
+                                $amount = $row['service_price'];
+                            }
+                        }
+                    }
+
+                    $query4 = "INSERT INTO patient_history(patient_key, command, issued_by, issued_to, amount, command_date, command_time, status, bill_key) VALUES('$key', '$command', '$userkey', '$doctor', '$amount', '$date', '$time', 'not fulfilled', '$key2')";
 
                     $result4 = mysqli_query($db, $query4);
 
                     if($result4){
-                        $query3 = "INSERT INTO billing(patient_key, service, amount, bill_status, bill_date, bill_time, bill_key) VALUES('$key', 'Admission', '$amount', 'pending', '$date', '$time', '$key2')";
+                        $query3 = "INSERT INTO billing(patient_key, service, amount, bill_status, bill_date, bill_time, bill_key) VALUES('$key', '$command', '$amount', 'pending', '$date', '$time', '$key2')";
                         $result3 = mysqli_query($db, $query3);
 
                         if($result3){

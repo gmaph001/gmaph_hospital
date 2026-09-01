@@ -345,7 +345,7 @@
                         </div>
                     </div>
                     <?php  
-                            if ($role === "Doctor"){
+                            if ($role !== "Nurse" && $role !== "laboratory" && $role !== "Receptionist" && $role !== "Cashier" && $role !== "Director"){
                     ?>
                     <div class="col-12 col-xl-8">
                         <div class='col-12 col-xl-8'>

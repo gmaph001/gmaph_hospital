@@ -13,7 +13,7 @@
     $msg = $user->logout();
 
     if($msg === "success"){
-        header("location: ../login.html");
+        header("location: ../login.php");
     }
     else{
         $message = $msg;

@@ -323,9 +323,6 @@
         document.getElementById("d_attend").value = today;
         document.getElementById("t_attend").value = time;
 
-        console.log(today);
-        console.log(time);
-
         function checkPhoneNumber2(){
             let numbfield = document.getElementById("emgPhone");
             let numb = document.getElementById("emgPhone").value;
