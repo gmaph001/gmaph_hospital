@@ -147,16 +147,49 @@
     $departments = [];
     $size2 = 0;
 
-    $query4 = "SELECT * FROM medical_officers";
+    $query4 = "SELECT * FROM departments";
     $result4 = mysqli_query($db, $query4);
 
     if($result4){
         for($i=0; $i<mysqli_num_rows($result4); $i++){
             $row = mysqli_fetch_array($result4);
 
-            if($row['department'] !== "Receptionist"){
-                $departments[$size2] = $row['department'];
-                $size2++;
+            if($row['dept_name'] !== "Receptionist"){
+                $dept_name = $row['dept_name'];
+                $exist = false;
+
+                $query6 = "SELECT * FROM medical_officers WHERE department = '$dept_name'";
+                $result6 = mysqli_query($db, $query6);
+
+                if(mysqli_num_rows($result6)>0){
+                    $exist = true;
+                }
+
+                if($exist){
+                    $departments[$size2] = $row['dept_key'];
+                    $size2++;
+                }
+            }
+        }
+    }
+
+    $svc_name = [];
+    $svc_price = [];
+    $size3 = 0;
+
+    for($i=0; $i<$size2; $i++){
+        $query5 = "SELECT * FROM services";
+        $result5 = mysqli_query($db, $query5);
+
+        if(mysqli_num_rows($result5)>0){
+            for($j=0; $j<mysqli_num_rows($result5); $j++){
+                $row = mysqli_fetch_array($result5);
+
+                if($departments[$i] === $row['dept_key']){
+                    $svc_name[$size3] = $row['service_name'];
+                    $svc_price[$size3] = $row['service_price'];
+                    $size3++;
+                }
             }
         }
     }
@@ -345,7 +378,21 @@
                         </div>
                     </div>
                     <?php  
-                            if ($role !== "Nurse" && $role !== "laboratory" && $role !== "Receptionist" && $role !== "Cashier" && $role !== "Director"){
+                            if ($role !== "Nurse" && $role !== "Receptionist" && $role !== "Cashier" && $role !== "Director"){
+                                if($role === "Laboratory"){
+                    ?>
+                    <div class="col-12 col-xl-8">
+                        <div class='col-12 col-xl-8'>
+                            <?php echo "<form action='update_patient.php?key=$key' method='POST' enctype='multipart/form-data' class='panel needs-validation'>";?>
+                                <div class='d-flex justify-content-end mt-4'>
+                                    <button class='btn btn-primary' type='submit' name='results'><i class='bi bi-send' aria-hidden='true'></i> Tests & Results</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <?php
+                                }
+                                else{
                     ?>
                     <div class="col-12 col-xl-8">
                         <div class='col-12 col-xl-8'>
@@ -358,17 +405,13 @@
                                 <div class='row g-3'>
                                     <div class='col-md-6'>
                                         <label class='form-label' for='formName'>Command</label>
-                                        <input type='text' name='command' class='form-control' id='fname' placeholder="Eg: Medication, Sampling, Surgery" required>
-                                    </div>
-                                    <div class='col-md-6'>
-                                        <label class='form-label' for='formPlan'>Department Involved</label>
-                                        <select name='department' class='form-select' id='formPlan' required>
-                                            <option value=''>Choose Department</option>
+                                        <select name="command" class='form-select' required>
+                                            <option value="">Choose Command</option>
                                             <?php
-                                                for($i=0; $i<$size2; $i++){
+                                                for($i=$size3-1; $i>=0; $i--){
                                                     echo 
                                                         "
-                                                            <option value='$departments[$i]'>$departments[$i]</option>
+                                                            <option value='$svc_name[$i]'>$svc_name[$i] - TZS. $svc_price[$i]</option>
                                                         ";
                                                 }
                                             ?>
@@ -383,6 +426,11 @@
                                 </div>
                                 <div class='d-flex justify-content-end mt-4'>
                                     <button class='btn btn-primary' type='submit' name='issue'><i class='bi bi-send' aria-hidden='true'></i> Issue Command</button>
+                                </div>
+                            </form>
+                            <?php echo "<form action='update_patient.php?key=$key' method='POST' enctype='multipart/form-data' class='panel needs-validation'>";?>
+                                <div class='d-flex justify-content-end mt-4'>
+                                    <button class='btn btn-primary' type='submit' name='results'><i class='bi bi-send' aria-hidden='true'></i> Tests & Results</button>
                                 </div>
                             </form>
                         </div>
@@ -485,6 +533,7 @@
                         </div>
                     </section>
                     <?php 
+                                }
                             }
                             else if($role === "Nurse"){
                     ?>

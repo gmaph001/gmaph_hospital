@@ -1,6 +1,7 @@
 <?php
 
     require_once "Connect.php";
+    require_once "User.php";
 
     ini_set('display_errors', 1);
     ini_set('display_start_up_errors', 1);
@@ -259,7 +260,7 @@
                     for($i=0; $i<mysqli_num_rows($result0); $i++){
                         $row = mysqli_fetch_array($result0);
 
-                        if($name === $row['service_name']){
+                        if($name === $row['service_name'] && $key === $row['dept_key']){
                             $exist = true;
                             break;
                         }
@@ -280,7 +281,7 @@
                     }
                 }
                 else{
-                    $msg = "Service already exists!";
+                    $msg = "Service for this department already exists!";
                 }
             }
             else{
@@ -311,6 +312,50 @@
             }
             else{
                 $msg = "The price of any service must be equal or greater than TZS. 0!";
+            }
+
+            return $msg;
+        }
+
+        public function view_results(){
+            $db = parent::link_db();
+            $msg = "none";
+            $patient_key = $this->userkey;
+
+            $admin_key = $_SESSION['userkey'];
+            $password = $_POST['password'];
+            $date = $_POST['date'];
+            $time = $_POST['time'];
+
+            $query = "SELECT * FROM admin WHERE admin_key = '$admin_key'";
+            $result = mysqli_query($db, $query);
+
+            if($result){
+                for($i=0; $i<mysqli_num_rows($result); $i++){
+                    $row = mysqli_fetch_array($result);
+                    $username = $row['username'];
+                }
+            }
+
+            $user = new User();
+            $login_msg = $user->login($username, $password);
+
+            if($login_msg === "success"){
+                $token = $_SESSION['ses_token'];
+                $query2 = "INSERT INTO results_viewers(patient_key, admin_key, view_token, view_date, view_time) VALUES(?,?,?,?,?)";
+                $stmt = $db->prepare($query2);
+                $stmt->bind_param("sssss", $patient_key, $admin_key, $token, $date, $time);
+                $result2 = $stmt->execute();
+
+                if($result2){
+                    $msg = "success";
+                }
+                else{
+                    $msg = "Failed to add viewer!";
+                }
+            }
+            else{
+                $msg = $login_msg;
             }
 
             return $msg;

@@ -33,8 +33,16 @@
                         $check_pass = password_verify($password, $hashed);
 
                         if($check_pass){
+                            if(isset($_SESSION['userkey'])){
+                                session_unset();
+                                session_destroy();
+                                session_abort();
+
+                            }
+
                             session_start();
-                            session_regenerate_id();
+                            session_regenerate_id(true);
+                            session_set_cookie_params(0);
 
                             $_SESSION['userkey'] = $userkey;
                             $_SESSION['user_ID'] = $_SERVER['HTTP_USER_AGENT'];
@@ -260,7 +268,6 @@
             return $msg;
         }
 
-
         public function check_session(){
 
             $db = parent::link_db();
@@ -287,12 +294,57 @@
             return $check;
         }
 
+        public function verify_session(int $patient_key){
+            $db = parent::link_db();
+            $check = false;
+
+            if(isset($_SESSION['user_ID']) && isset($_SESSION['userkey']) && isset($_SESSION['ses_token'])){
+                $userkey = $_SESSION['userkey'];
+                $token = $_SESSION['ses_token'];
+
+                $query = "SELECT * FROM results_viewers WHERE view_token = '$token'";
+                $result = mysqli_query($db, $query);
+
+                $exist = false;
+
+                if($result){
+                    for($i=0; $i<mysqli_num_rows($result); $i++){
+                        $row = mysqli_fetch_array($result);
+
+                        if($patient_key == $row['patient_key'] && $token == $row['view_token']){
+                            $key = $row['admin_key'];
+                            $exist = true;
+                            break;
+                        }
+                    }
+                }
+
+                if($exist){
+                    $query2 = "SELECT * FROM admin WHERE admin_key = '$key'";
+                    $result2 = mysqli_query($db, $query2);
+
+                    if($result2){
+                        for($i=0; $i<mysqli_num_rows($result2); $i++){
+                            $row = mysqli_fetch_array($result2);
+
+                            if($key == $userkey){
+                                $check = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return $check;
+        }
+
         public function logout(){
             $db = parent::link_db();
             $userkey = $_SESSION['userkey'];
 
             session_destroy();
             session_unset();
+            session_abort();
 
             $_SESSION['userkey'] = "none";
             $_SESSION['user_ID'] = "unset";
@@ -314,6 +366,41 @@
             else{
                 $msg = "Failed to logout successfully!";
             }
+            return $msg;
+        }
+
+        public function logout_result_viewer(int $key){
+            $db = parent::link_db();
+            $msg = "none";
+
+            $userkey = $_SESSION['userkey'];
+
+            $token = bin2hex(random_bytes(32));
+
+            $query = "SELECT * FROM results_viewers WHERE admin_key = '$userkey' AND patient_key = '$key'";
+            $result = mysqli_query($db, $query);
+
+            if($result){
+                for($i=0; $i<mysqli_num_rows($result); $i++){
+                    $row = mysqli_fetch_array($result);
+
+                    if($row['view_token'] === $token){
+                        $token = bin2hex(random_bytes(32));
+                    }
+                }
+            }
+
+            $query2 = "UPDATE admin SET admin_token = '$token' WHERE admin_key = '$userkey'";
+            $result2 = mysqli_query($db, $query2);
+
+            if($result2){
+                $_SESSION['ses_token'] = $token;
+                $msg = "success";
+            }
+            else{
+                $msg = "Failed to terminate viewing session!";
+            }
+
             return $msg;
         }
 

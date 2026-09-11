@@ -165,18 +165,18 @@
                                 </div>
                                 <div class='row g-3'>
                                     <div class='col-md-6'>
-                                        <label class='form-label' for='formName'>Department Title</label>
-                                        <input type='text' name='title' class='form-control' id='fname' placeholder="E.g.: Doctor, Pharmacy, Laboratory,..." required>
+                                        <label class='form-label' for='formName'>Department Title (* Must start with capital letter! *)</label>
+                                        <input type='text' name='title' class='form-control' id='dept_title' placeholder="E.g.: Doctor, Pharmacy, Laboratory,..." required>
                                     </div>
                                     <div class='col-md-6'>
-                                        <label class='form-label' for='formName'>Department Name</label>
-                                        <input type='text' name='name' class='form-control' id='fname' placeholder="E.g.: Pharmacy, Cardiology, General, Laboratory, Neurology, etc..." required>
+                                        <label class='form-label' for='formName'>Department Name (* Must start with capital letter! *)</label>
+                                        <input type='text' name='name' class='form-control' id='dept_name' placeholder="E.g.: Pharmacy, Cardiology, General, Laboratory, Neurology, etc..." required>
                                     </div>
                                     <input type="text" name="date" style="display: none;" id="d_attend">
                                     <input type="text" name="time" style="display: none;" id="t_attend">
                                 </div>
                                 <div class='d-flex justify-content-end mt-4'>
-                                    <button class='btn btn-primary' type='submit' name='approve'><i class='bi bi-send' aria-hidden='true'></i> Submit Form</button>
+                                    <button class='btn btn-primary' type='submit' onclick="checkData()" name='approve'><i class='bi bi-send' aria-hidden='true'></i> Submit Form</button>
                                 </div>
                             </form>
                         </div>
@@ -232,6 +232,24 @@
 
         document.getElementById("d_attend").value = today;
         document.getElementById("t_attend").value = time;
+
+        function checkData(){
+            let title = document.getElementById("dept_title").value;
+            let name = document.getElementById("dept_name").value;
+
+            if(title[0] !== title[0].toUpperCase() || name[0] !== name[0].toUpperCase()){
+                event.preventDefault();
+                alert("Your input should start with uppercase!");
+            }
+            else{
+                if(name !== "Doctor"){
+                    if(name !== title){
+                        event.preventDefault();
+                        alert("Department title and Name should be the same for all department titles other than Doctor!");
+                    }
+                }
+            }
+        }
         
     </script>
 </body>

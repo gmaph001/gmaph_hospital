@@ -6,5 +6,5 @@
     $verify = $user->check_session();
 
     if(!$verify){
-        header("location: ../login.php");
+        header("location: logout.php");
     }

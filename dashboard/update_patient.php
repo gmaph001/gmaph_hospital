@@ -5,6 +5,7 @@
     error_reporting(E_ALL);
 
     require_once "classes/Patient.php";
+    require_once "classes/Admin.php";
     require_once "check.php";
     require_once "timer.php";
 
@@ -42,6 +43,20 @@
         else{
             $message = $msg;
         }
+    }
+    else if(isset($_POST['results'])){
+      header("location:admin_verify.php?key=$key");
+    }
+    else if(isset($_POST['verify_view'])){
+      $admin = new Admin($key);
+      $msg = $admin->view_results();
+
+      if($msg === "success"){
+        header("location: view_results.php?key=$key");
+      }
+      else{
+        $message = $msg;
+      }
     }
            
 ?>

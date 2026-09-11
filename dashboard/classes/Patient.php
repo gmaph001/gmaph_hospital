@@ -1,6 +1,7 @@
 <?php
 
     require_once "Connect.php";
+    require_once "Crypto.php";
 
     ini_set('display_errors', 1);
     ini_set('display_start_up_errors', 1);
@@ -101,10 +102,6 @@
                         $commands[$j] = $no_commands;
                     }
 
-                    for($i=0; $i<$size; $i++){
-                        echo "$doctors[$i] : $commands[$i]<br>";
-                    }
-
                     for($i=0; $i<$size-1; $i++){
                         for($j=$i+1; $j<$size; $j++){
                             if($commands[$i]>$commands[$j]){
@@ -123,6 +120,17 @@
                     $issued_to = $doctors[0];
                     $command = "Admission";
 
+                    $query000 = "SELECT * FROM departments WHERE dept_name = '$department'";
+                    $result000 = mysqli_query($db,$query000);
+
+                    if($result000){
+                        for($i=0; $i<mysqli_num_rows($result000); $i++){
+                            $row = mysqli_fetch_array($result000);
+
+                            $dept_key = $row['dept_key'];
+                        }
+                    }
+
                     $query00 = "SELECT * FROM services";
                     $result00 = mysqli_query($db, $query00);
 
@@ -130,7 +138,7 @@
                         for($i=0; $i<mysqli_num_rows($result00); $i++){
                             $row = mysqli_fetch_array($result00);
 
-                            if($row['service_name'] === $command){
+                            if($row['service_name'] === $command && $dept_key === $row['dept_key']){
                                 $amount = $row['service_price'];
                             }
                         }
@@ -527,88 +535,123 @@
 
             $command = mysqli_real_escape_string($db, $_POST['command']);
             $notes = mysqli_real_escape_string($db, $_POST['notes']);
+            
+            if($notes == NULL){
+                $notes = "No notes posted!";
+            }
             $issued_by = $_SESSION['userkey'];
             $command_date = $_POST['cmd_date'];
             $command_time = $_POST['cmd_time'];
             $status = "not fulfilled";
-            $amount = 15000;
-            $department = $_POST['department'];
 
-            $doctors = [];
-            $commands = [];
-            $size = 0;
-
-            $query2 = "SELECT * FROM medical_officers";
-            $result2 = mysqli_query($db, $query2);
-
-            if(mysqli_num_rows($result2)>0){
-                for($i=0; $i<mysqli_num_rows($result2); $i++){
-                    $row = mysqli_fetch_array($result2);
-                    
-                    if($row['department'] == $department){
-                        echo "$department <br>";
-                        $doctors[$size] = $row['admin_key'];
-                        $size++;
-                    }
-                }
-            }
-
-            for($j=0; $j<$size; $j++){
-                $query3 = "SELECT * FROM patient_history";
-                $result3 = mysqli_query($db, $query3);
-
-                $no_commands = 0;
-
-                if(mysqli_num_rows($result3)>0){
-                    for($i=0; $i<mysqli_num_rows($result3); $i++){
-                        $row = mysqli_fetch_array($result3);
-
-                        if($row['issued_to'] === $doctors[$j]){
-                            if($command_date === $row['command_date']){
-                                $no_commands += 1;
-                            }
-                        }
-                    }
-                }
-                    
-                $commands[$j] = $no_commands;
-            }
-
-            for($i=0; $i<$size-1; $i++){
-                for($j=$i+1; $j<$size; $j++){
-                    if($commands[$i]>$commands[$j]){
-                        $temp = $commands[$i];
-                        $temp2 = $doctors[$i];
-                        $commands[$i] = $commands[$j];
-                        $doctors[$i] = $doctors[$j];
-                        $commands[$j] = $temp;
-                        $doctors[$j] = $temp2;
-                    }
-                }
-            }
-
-            $key2 = rand(100000000, 999999999);
-
-            $issued_to = $doctors[0];
-
-            $query = "INSERT INTO patient_history(patient_key, command, notes, issued_by, issued_to, amount, command_date, command_time, status, bill_key) VALUES('$key', '$command', '$notes', '$issued_by', '$issued_to', '$amount', '$command_date', '$command_time', '$status', '$key2')";
-
+            $query = "SELECT * FROM services";
             $result = mysqli_query($db, $query);
 
             if($result){
+                for($i=0; $i<mysqli_num_rows($result); $i++){
+                    $row = mysqli_fetch_array($result);
 
-                $query3 = "INSERT INTO billing(patient_key, service, amount, bill_status, bill_date, bill_time, bill_key) VALUES('$key', '$command', '$amount', 'pending', '$command_date', '$command_time', '$key2')";
-                $result3 = mysqli_query($db, $query3);
+                    if($command === $row['service_name']){
+                        $dept_key = $row['dept_key'];
+                        $amount = $row['service_price'];
+                    }
+                }
+            }
 
-                if($result3){
-                    $msg = "success";
+            $query1 = "SELECT * FROM departments WHERE dept_key = '$dept_key'";
+            $result1 = mysqli_query($db, $query1);
+
+            if($result1){
+                for($i=0; $i<mysqli_num_rows($result1); $i++){
+                    $row = mysqli_fetch_array($result1);
+
+                    $department = $row['dept_name'];
+                }
+            }
+
+            $query0 = "SELECT * FROM medical_officers WHERE department = '$department'";
+            $result0 = mysqli_query($db, $query0);
+
+            $exist = false;
+
+            if(mysqli_num_rows($result0)>0){
+                $exist = true;
+            }
+
+            if($exist){
+                $doctors = [];
+                $commands = [];
+                $size = 0;
+
+                $no_commands = 0;
+
+                $query2 = "SELECT * FROM medical_officers";
+                $result2 = mysqli_query($db, $query2);
+
+                if(mysqli_num_rows($result2)>0){
+                    for($i=0; $i<mysqli_num_rows($result2); $i++){
+                        $row = mysqli_fetch_array($result2);
+                        
+                        if($row['department'] == $department){
+                            $no_commands = intval($row['no_commands']);
+                            $commands[$size] = $row['no_commands'];
+                            $doctors[$size] = $row['admin_key'];
+                            $size++;
+                        }
+                    }
+                }
+                $no_commands += 1;
+
+                for($i=0; $i<$size-1; $i++){
+                    for($j=$i+1; $j<$size; $j++){
+                        if($commands[$i]>$commands[$j]){
+                            $temp = $commands[$i];
+                            $temp2 = $doctors[$i];
+                            $commands[$i] = $commands[$j];
+                            $doctors[$i] = $doctors[$j];
+                            $commands[$j] = $temp;
+                            $doctors[$j] = $temp2;
+                        }
+                    }
+                }
+                
+                $key2 = rand(100000000, 999999999);
+
+                $issued_to = $doctors[0];
+
+                $query = "INSERT INTO patient_history(patient_key, command, notes, issued_by, issued_to, amount, command_date, command_time, status, bill_key) VALUES(?,?,?,?,?,?,?,?,?,?)";
+                $stmt = $db->prepare($query);
+                $stmt->bind_param("ssssssssss", $key, $command, $notes, $issued_by, $issued_to, $amount, $command_date, $command_time, $status, $key2);
+                $result = $stmt->execute();
+
+                if($result){
+                    $bill_status = "pending";
+                    $query3 = "INSERT INTO billing(patient_key, service, amount, bill_status, bill_date, bill_time, bill_key) VALUES(?,?,?,?,?,?,?)";
+                    $stmt = $db->prepare($query3);
+                    $stmt->bind_param("sssssss", $key, $command, $amount, $bill_status, $command_date, $command_time, $key2);
+                    $result3 = $stmt->execute();
+
+                    if($result3){
+                        $query4 = "UPDATE medical_officers SET no_commands = '$no_commands' WHERE admin_key = '$issued_to'";
+                        $result4 = mysqli_query($db, $query4);
+
+                        if($result4){
+                            $msg = "success";
+                        }
+                        else{
+                            $msg = "Failed to add command to the medical officer!";
+                        }
+                    }
+                    else{
+                        $msg = "Failed to establish bill!";
+                    }
                 }
                 else{
-                    $msg = "Failed to establish bill!";
+                    $msg = "Failed to establish command!";
                 }
             }
             else{
-                $msg = "Failed to establish command!";
+                $msg = "This service has no medical officer yet!";
             }
 
             return $msg;
@@ -646,6 +689,66 @@
             }
             else{
                 $msg = "Failed to update bill!";
+            }
+
+            return $msg;
+        }
+
+        public function addTest(int $key){
+            $db = parent::link_db();
+            $msg = "none";
+
+            $crypto = new Crypto();
+
+            $svc_key = $_GET['svc'];
+            $billkey = $_GET['cmd'];
+            $patient_key = $key;
+            $userkey = $_SESSION['userkey'];
+
+            $test = mysqli_real_escape_string($db,$_POST['test']);
+            $results = mysqli_real_escape_string($db, $_POST['results']);
+            $units = mysqli_real_escape_string($db, $_POST['units']);
+            $date = $_POST['date'];
+            $time = $_POST['time'];
+
+            $test = $crypto->encrypt($test);
+            $results = $crypto->encrypt($results);
+            
+            if($units == NULL){
+                $units = "NILL";
+            }
+            else{
+                $units = $crypto->encrypt($units);
+            }
+
+            if(!$test || !$results || !$units){
+                $msg = "Failed to encrypt data!";
+                return $msg;
+            }
+
+            $test_key = rand(100000000, 999999999);
+
+            $query0 = "SELECT * FROM medical_tests WHERE test_key = '$test_key'";
+            $result0 = mysqli_query($db, $query0);
+
+            if(mysqli_num_rows($result0)>0){
+                for($i=0; $i<mysqli_num_rows($result0); $i++){
+                    $row = mysqli_fetch_array($result0);
+
+                    $test_key = rand(100000000, 999999999);
+                }
+            }
+
+            $query = "INSERT INTO medical_tests(patient_key, admin_key, bill_key, service_key, test, result, unit, test_date, test_time, test_key) VALUES(?,?,?,?,?,?,?,?,?,?)";
+            $stmt = $db->prepare($query);
+            $stmt->bind_param("ssssssssss", $patient_key, $userkey, $billkey, $svc_key, $test, $results, $units, $date, $time, $test_key);
+            $result = $stmt->execute();
+
+            if($result){
+                $msg = "success";
+            }
+            else{
+                $msg = "Failed to add test!";
             }
 
             return $msg;
