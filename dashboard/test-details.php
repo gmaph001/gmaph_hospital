@@ -36,6 +36,9 @@
         }
     }
 
+    $test_details = "";
+    $test_result = "";
+
     $query2 = "SELECT * FROM medical_tests WHERE patient_key = '$key' AND test_key = '$test'";
     $result2 = mysqli_query($db, $query2);
 
