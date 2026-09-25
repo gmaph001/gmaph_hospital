@@ -132,11 +132,11 @@
             <li><a href="departments.html">Departments</a></li>
             <li><a href="services.html">Services</a></li>
             <li><a href="doctors.html">Doctors</a></li>
-            <li class="dropdown"><a href="#" class="active"><span>More Pages</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <li class="dropdown"><a href="#"><span>More Pages</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="department-details.html">Department Details</a></li>
               <li><a href="service-details.html">Service Details</a></li>
-              <li><a href="appointment.php" class="active">Appointment</a></li>
+              <li><a href="contact.html">Contact</a></li>
               <li><a href="testimonials.html">Testimonials</a></li>
               <li><a href="faq.html">Frequently Asked Questions</a></li>
               <li><a href="gallery.html">Gallery</a></li>
@@ -144,7 +144,7 @@
               <li><a href="privacy.html">Privacy</a></li>
             </ul>
             </li>
-            <li><a href="contact.html">Contact</a></li>
+            <li><a href="appointment.php" class="active">Appointment</a></li>
             <li><a href="login.php">Login</a></li>
           </ul>
           <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>

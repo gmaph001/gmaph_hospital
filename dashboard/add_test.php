@@ -184,17 +184,26 @@
                                 <div class='row g-3'>
                                     <div class='col-md-6'>
                                         <label class='form-label' for='Test'>Test</label>
-                                        <p style="font-size: 08pt; color: red;">* Required *</p>
                                         <input type='text' name='test' class='form-control' id='fname' placeholder="Eg: WBC Count, etc..." required>
+                                        <p style="font-size: 08pt; color: red;">* Required *</p>
+                                    </div>
+                                    <div class='col-md-6'>
+                                        <label class='form-label' for='formPlan'>Status</label>
+                                        <select name='status' class='form-select' id='formPlan' required>
+                                            <option value=''>Add Status (Present/Absent)</option>
+                                            <option value='Present'>Present</option>
+                                            <option value='Absent'>Absent</option>
+                                        </select>
+                                        <p style="font-size: 08pt; color: red;">* Required *</p>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="Resultss">Results</label>
+                                        <input type="text" class="form-control" name="results" id="results" placeholder="Eg: UTI present, etc...." required>
                                         <p style="font-size: 08pt; color: red;">* Required *</p>
-                                        <input type="text" class="form-control" name="results" id="results" placeholder="Eg: 50, 10, 1, 2 etc...." required>
                                     </div>
                                     <div class='col-md-6'>
                                         <label class='form-label' for='Units'>Units</label>
-                                        <input type='text' name='units' class='form-control' id='lname' placeholder="Eg: g/dl, etc...">
+                                        <input type='text' name='units' class='form-control' id='lname' placeholder="Eg: 50 g/dl, etc...">
                                     </div>
                                     
                                     <input type="text" name="date" style="display: none;" id="d_attend">

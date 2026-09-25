@@ -22,9 +22,11 @@
     $svc_name = [];
     $test = [];
     $svc_price = [];
+    $file_status1 = [];
     $svc_key = [];
     $test_results = [];
     $test_units = [];
+    $test_status = [];
     $test_date = [];
     $test_time = [];
     $test_key = [];
@@ -35,6 +37,19 @@
     $billkey = [];
     $exist = [];
     $size2 = 0;
+
+    $result_ID = [];
+    $opener = [];
+    $closer = [];
+    $file_status = [];
+    $diagnosis = [];
+    $symptoms = [];
+    $result_notes = [];
+    $result_file = [];
+    $result_date = [];
+    $result_time = [];
+    $result_key = [];
+    $size3 = 0;
 
     $query = "SELECT * FROM admin";
     $result = mysqli_query($db, $query);
@@ -94,9 +109,34 @@
                 if($test_units[$size] !== "NILL"){
                   $test_units[$size] = $crypto->decrypt($test_units[$size]);
                 }
+                $test_status[$size] = $row['test_status'];
                 $test_date[$size] = $row['test_date'];
                 $test_time[$size] = $row['test_time'];
                 $test_key[$size] = $row['test_key'];
+
+                $bill = $row['bill_key'];
+
+                $query0 = "SELECT * FROM patient_history WHERE bill_key = '$bill'";
+                $result0 = mysqli_query($db, $query0);
+
+                if($result0){
+                  for($j=0; $j<mysqli_num_rows($result0); $j++){
+                    $row4 = mysqli_fetch_array($result0);
+
+                    $resultkey = $row4['result_key'];
+                  }
+                }
+
+                $query00 = "SELECT * FROM medical_results WHERE result_key = '$resultkey'";
+                $result00 = mysqli_query($db, $query00);
+
+                if($result00){
+                  for($j=0; $j<mysqli_num_rows($result00); $j++){
+                    $row5 = mysqli_fetch_array($result00);
+                    $file_status1[$size] = $row5['file_status'];
+                  }
+                }
+
                 $size++;
             }
         }
@@ -157,6 +197,67 @@
         }
     }
     
+    $query9 = "SELECT * FROM medical_results WHERE patient_key = '$key'";
+    $result9 = mysqli_query($db, $query9);
+
+    if($result9){
+      for($i=0; $i<mysqli_num_rows($result9); $i++){
+        $row = mysqli_fetch_array($result9);
+
+        $result_ID[$size3] = $row['result_ID'];
+        $admin1 = $row['opened_by'];
+        $admin2 = $row['closed_by'];
+
+        if($admin1 == NULL){
+          $opener[$size3] = "none";
+        }
+        if($admin2 == NULL){
+          $closer[$size3] = "none";
+        }
+
+        $query10 = "SELECT * FROM admin WHERE admin_key = '$admin1' OR admin_key = '$admin2'";
+        $result10 = mysqli_query($db, $query10);
+
+        if($result10){
+          for($j=0; $j<mysqli_num_rows($result10); $j++){
+            $row2 = mysqli_fetch_array($result10);
+
+            if($admin1 === $row2['admin_key']){
+              $opener[$size3] = $row2['firstname']." ".$row2['secondname']." ".$row2['lastname'];
+            }
+
+            if($admin2 === $row2['admin_key']){
+              $closer[$size3] = $row2['firstname']." ".$row2['secondname']." ".$row2['lastname'];
+            }
+          }
+        }
+
+        $file_status[$size3] = $row['file_status'];
+        if($row['diagnosis'] !== "none"){
+          $diagnosis[$size3] = $crypto->decrypt($row['diagnosis']);
+        }
+        else{
+          $diagnosis[$size3] = $row['diagnosis'];
+        }
+        if($row['symptoms'] !== "none"){
+          $symptoms[$size3] = $crypto->decrypt($row['symptoms']);
+        }
+        else{
+          $symptoms[$size3] = $row['symptoms'];
+        }
+        if($row['notes'] !== "none"){
+          $result_notes[$size3] = $crypto->decrypt($row['notes']);
+        }
+        else{
+          $result_notes[$size3] = $row['notes'];
+        }
+        $result_file[$size3] = $row['result_file'];
+        $result_date[$size3] = $row['result_date'];
+        $result_time[$size3] = $row['result_time'];
+        $result_key[$size3] = $row['result_key'];
+        $size3++;
+      }
+    }
 
     if($status2 === "Approved"){
       if($role !== "Laboratory" && $role !== "Doctor"){
@@ -268,6 +369,9 @@
 
       <main class="dashboard-content">
         <div class="container-fluid px-3 px-lg-4 py-4">
+            <?php
+                if($role === "Laboratory"){
+            ?>
           <div class="page-heading">
             <div class="page-heading-copy">
               <span class="page-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
@@ -278,10 +382,9 @@
               </div>
             </div>
           </div>
-            <?php
-                if($role === "Laboratory"){
-                    for($j=$size2-1; $j>=0; $j--){
-            ?>
+          <?php
+                for($j=$size2-1; $j>=0; $j--){
+          ?>
           <section class="panel mt-3">
             <div class="panel-header">
               <div>
@@ -297,6 +400,7 @@
                     
                 ?>
             </div>
+            
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead>
@@ -306,6 +410,7 @@
                             <th scope="col">Service</th>
                             <th scope="col">Service Price</th>
                             <th scope="col">Test</th>
+                            <th scope="col">Test Status</th>
                             <th scope="col">Test Results</th>
                             <th scope="col">Test Units</th>
                             <th scope="col">Test Date</th>
@@ -317,8 +422,15 @@
 
                     <?php
                         if($size>0){
+                          echo 
+                              "
+                                <tr>
+                                  <td colspan='11' class='eyebrow mb-1 text-muted'><h4>Present</h4></td>
+                                </tr>
+                              ";
                             for($i=$size-1; $i>=0; $i--){
                                 if($svc_key[$i] == $service_key[$j]){
+                                  if($test_status[$i] === "Present"){
                                     echo 
                                         "
                                             <tr>
@@ -327,13 +439,67 @@
                                                 <td>$svc_name[$i]</td>
                                                 <td>$svc_price[$i]</td>
                                                 <td>$test[$i]</td>
+                                                <td>$test_status[$i]</td>
                                                 <td>$test_results[$i]</td>
                                                 <td>$test_units[$i]</td>
                                                 <td>$test_date[$i]</td>
                                                 <td>$test_time[$i]</td>
-                                                <td class='text-center'><a class='btn btn-light btn-sm' href='service-details.php?key=$test_key[$i]&&dept=$key'>Update</a></td>
-                                            </tr>
                                         ";
+                                    if($file_status1[$i] === "open"){
+                                      echo 
+                                          "
+                                                  <td class='text-center'><a class='btn btn-light btn-sm' href='test-details.php?key=$key&&test=$test_key[$i]'>Update</a></td>
+                                              </tr>
+                                          ";
+                                    }
+                                    else{
+                                      echo
+                                          "
+                                                  <td class='text-center'>File Closed</td>
+                                              </tr>
+                                          ";
+                                    }
+                                  }
+                                }
+                            }
+                          echo 
+                              "
+                                <tr>
+                                  <td colspan='11' class='eyebrow mb-1 text-muted'><h4>Absent</h4></td>
+                                </tr>
+                              ";
+                            for($i=$size-1; $i>=0; $i--){
+                                if($svc_key[$i] == $service_key[$j]){
+                                  if($test_status[$i] === "Absent"){
+                                    echo 
+                                        "
+                                            <tr>
+                                                <td>$test_ID[$i]</td>
+                                                <td>$tester[$i]</td>
+                                                <td>$svc_name[$i]</td>
+                                                <td>$svc_price[$i]</td>
+                                                <td>$test[$i]</td>
+                                                <td>$test_status[$i]</td>
+                                                <td>$test_results[$i]</td>
+                                                <td>$test_units[$i]</td>
+                                                <td>$test_date[$i]</td>
+                                                <td>$test_time[$i]</td>
+                                        ";
+                                    if($file_status1[$i] === "open"){
+                                      echo 
+                                          "
+                                                  <td class='text-center'><a class='btn btn-light btn-sm' href='test-details.php?key=$key&&test=$test_key[$i]'>Update</a></td>
+                                              </tr>
+                                          ";
+                                    }
+                                    else{
+                                      echo
+                                          "
+                                                  <td class='text-center'>File Closed</td>
+                                              </tr>
+                                          ";
+                                    }
+                                  }
                                 }
                             }
                         }
@@ -355,6 +521,84 @@
                     }
                 }
                 else if($role === "Doctor"){
+        ?>
+        <div class="page-heading">
+          <div class="page-heading-copy">
+            <span class="page-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+            <div>
+              <p class="eyebrow mb-1">Overview</p>
+              <h1 class="h3 mb-1">Diagnosis and Symptoms & Tests for <?php echo $patient_name;?></h1>
+              <p class="text-muted mb-0">Welcome <?php echo $role ?></p>
+            </div>
+          </div>
+        </div>
+        <section class="panel mt-3">
+            <div class="panel-header">
+              <div>
+                <h2 class="h5 mb-1 section-title"><i class="bi bi-people" aria-hidden="true"></i><span>Diagnosis & Symptoms</span></h2>
+              </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Result ID</th>
+                            <th scope="col">File Opened By</th>
+                            <th scope="col">Diagnosis</th>
+                            <th scope="col">Symptoms</th>
+                            <th scope="col">File Closed By</th>
+                            <th scope="col">File Closed On</th>
+                            <th scope="col">File Closed At</th>
+                            <th scope="col" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    <?php
+                        if($size3>0){
+                            for($i=$size3-1; $i>=0; $i--){
+                                    echo 
+                                        "
+                                            <tr>
+                                                <td>$result_ID[$i]</td>
+                                                <td>$opener[$i]</td>
+                                                <td>$diagnosis[$i]</td>
+                                                <td>$symptoms[$i]</td>
+                                                <td>$closer[$i]</td>
+                                                <td>$result_date[$i]</td>
+                                                <td>$result_time[$i]</td>
+                                        ";
+                              if($file_status[$i] === "open"){
+                                    echo
+                                        "
+                                                <td class='text-center'><a class='btn btn-primary btn-sm' href='add_diagnosis.php?key=$key&&res=$result_key[$i]'>Add Diagnosis & Symptoms</a></td>
+                                            </tr>
+                                        ";
+                              }
+                              else{
+                                  echo
+                                      "
+                                              <td class='text-center'>None</td>
+                                          </tr>
+                                      ";
+                              }
+                            }
+                        }
+                        else{
+                          echo 
+                              "
+                                <tr>
+                                  <td colspan='10' style='text-align: center;'>There are no any results for the patient yet!</td>
+                                </tr>
+                              ";
+                        }
+                    ?>
+                    
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <?php
                     for($j=$size2-1; $j>=0; $j--){
         ?>
         <section class="panel mt-3">
@@ -372,6 +616,7 @@
                             <th scope="col">Service</th>
                             <th scope="col">Service Price</th>
                             <th scope="col">Test</th>
+                            <th scope="col">Test Status</th>
                             <th scope="col">Test Results</th>
                             <th scope="col">Test Units</th>
                             <th scope="col">Test Date</th>
@@ -383,8 +628,15 @@
 
                     <?php
                         if($size>0){
+                          echo 
+                              "
+                                <tr>
+                                  <td colspan='11' class='eyebrow mb-1 text-muted'><h4>Present</h4></td>
+                                </tr>
+                              ";
                             for($i=$size-1; $i>=0; $i--){
-                                if($svc_key[$i] === $service_key[$j]){
+                                if($svc_key[$i] == $service_key[$j]){
+                                  if($test_status[$i] === "Present"){
                                     echo 
                                         "
                                             <tr>
@@ -393,6 +645,7 @@
                                                 <td>$svc_name[$i]</td>
                                                 <td>$svc_price[$i]</td>
                                                 <td>$test[$i]</td>
+                                                <td>$test_status[$i]</td>
                                                 <td>$test_results[$i]</td>
                                                 <td>$test_units[$i]</td>
                                                 <td>$test_date[$i]</td>
@@ -400,6 +653,35 @@
                                                 <td class='text-center'>None</td>
                                             </tr>
                                         ";
+                                  }
+                                }
+                            }
+                          echo 
+                              "
+                                <tr>
+                                  <td colspan='11' class='eyebrow mb-1 text-muted'><h4>Absent</h4></td>
+                                </tr>
+                              ";
+                            for($i=$size-1; $i>=0; $i--){
+                                if($svc_key[$i] == $service_key[$j]){
+                                  if($test_status[$i] === "Absent"){
+                                    echo 
+                                        "
+                                            <tr>
+                                                <td>$test_ID[$i]</td>
+                                                <td>$tester[$i]</td>
+                                                <td>$svc_name[$i]</td>
+                                                <td>$svc_price[$i]</td>
+                                                <td>$test[$i]</td>
+                                                <td>$test_status[$i]</td>
+                                                <td>$test_results[$i]</td>
+                                                <td>$test_units[$i]</td>
+                                                <td>$test_date[$i]</td>
+                                                <td>$test_time[$i]</td>
+                                                <td class='text-center'>None</td>
+                                            </tr>
+                                        ";
+                                  }
                                 }
                             }
                         }
@@ -416,8 +698,59 @@
                     </tbody>
                 </table>
             </div>
-        </section>
+        </section><br>
         <?php 
+                }
+                for($i=0; $i<$size3; $i++){
+        ?>
+        <section class="row g-2">
+          <div class="col-12 col-xl-14">
+            <div class='col-12 col-xl-13'>
+              <?php echo "<form action='add_test_details.php?key=$key&&res=$result_key[$i]' method='POST' enctype='multipart/form-data' class='panel needs-validation'>";?>
+                <div class='panel-header'>
+                    <h2 class='h5 mb-1 section-title'>
+                        <i class='bi bi-ui-checks-grid' aria-hidden='true'></i><span>Medical Notes and File Closure Section | Result ID: <?php echo "$result_ID[$i] | Diagnosis: $diagnosis[$i]";?></span>
+                    </h2>
+                </div>
+                <p class="text-muted mb-0"><b>NOTE: </b>This section when submitted, will close the patient's file for the diagnosis and only you will be able to change the notes, but all other sections on this page, for the respective diagnosis, will be read only!</p><br>
+                <p><b>Available Medical Notes: </b><br><hr><?php echo "$result_notes[$i]";?></p><hr>
+                <div class='row g-3'>
+                    <div class='col-12'>
+                        <label class='form-label' for='notes'>Medical Notes</label>
+                        <?php echo "<textarea class='form-control' name='notes' value='$result_notes[$i]' id='nt' rows='4' placeholder='Eg: The Patient suffers from Chronic disease. I have prescribed the following medicine for the illness...' required></textarea>";?>
+                    </div>
+                    <input type="text" name="date" style="display: none;" id="d_attend">
+                    <input type="text" name="time" style="display: none;" id="t_attend">
+                </div>
+                <div class='d-flex justify-content-end mt-4'>
+                    <button class='btn btn-primary' type='submit' name='close_file'><i class='bi bi-send' aria-hidden='true'></i> Add Notes and Close File</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        <?php
+          if($file_status[$i] === "closed"){
+        ?>
+        <section class="row g-2">
+          <div class="col-12 col-xl-14">
+            <div class='col-12 col-xl-13'>
+              <?php echo "<form action='add_test_details.php?key=$key' method='POST' enctype='multipart/form-data' class='panel needs-validation'>";?>
+                <div class='panel-header'>
+                    <h2 class='h5 mb-1 section-title'>
+                        <i class='bi bi-ui-checks-grid' aria-hidden='true'></i><span>Medical Results | Result ID: <?php echo "$result_ID[$i] | Diagnosis: $diagnosis[$i]";?></span>
+                    </h2>
+                </div>
+                <p class="text-muted mb-0"><b>NOTE: </b>This section is for printing the results for the respective diagnosis! Results are arranged as per the diagnosis!</p><br>
+                <div class='d-flex justify-content-end mt-4'>
+                    <button class='btn btn-primary' type='submit' name='add_diagnosis'><i class='bi bi-send' aria-hidden='true'></i> Print Results</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+        <?php
+          }
                 }
             }
         ?>
@@ -441,5 +774,36 @@
 
   <script src="assets/js/bootstrap.bundle.min.js"></script>
   <script src="assets/js/main.js"></script>
+  <script>
+
+        let date = new Date();
+
+        let year = date.getFullYear();
+        let month = date.getMonth();
+        month++;
+        if(month<10){
+            month = "0"+month;
+        }
+        let day = date.getDate();
+        if(day<10){
+            day = "0"+day;
+        }
+
+        let today = year+"-"+month+"-"+day;
+
+        let hr = date.getHours();
+        if(hr<10){
+            hr = "0"+hr
+        }
+        let min = date.getMinutes();
+        if(min<10){
+            min = "0"+min;
+        }
+
+        let time = hr+":"+min;
+
+        document.getElementById("d_attend").value = today;
+        document.getElementById("t_attend").value = time;
+    </script>
 </body>
 </html>

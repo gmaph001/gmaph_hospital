@@ -186,9 +186,11 @@
                 $row = mysqli_fetch_array($result5);
 
                 if($departments[$i] === $row['dept_key']){
-                    $svc_name[$size3] = $row['service_name'];
-                    $svc_price[$size3] = $row['service_price'];
-                    $size3++;
+                    if($row['service_name'] !== "Admission" && $row['service_name'] !== "Re-Admission"){
+                        $svc_name[$size3] = $row['service_name'];
+                        $svc_price[$size3] = $row['service_price'];
+                        $size3++;
+                    }
                 }
             }
         }
@@ -385,7 +387,7 @@
                         <div class='col-12 col-xl-8'>
                             <?php echo "<form action='update_patient.php?key=$key' method='POST' enctype='multipart/form-data' class='panel needs-validation'>";?>
                                 <div class='d-flex justify-content-end mt-4'>
-                                    <button class='btn btn-primary' type='submit' name='results'><i class='bi bi-send' aria-hidden='true'></i> Tests & Results</button>
+                                    <button class='btn btn-primary' type='submit' name='results'><i class='bi bi-send' aria-hidden='true'></i> Diagnosis & Results</button>
                                 </div>
                             </form>
                         </div>
@@ -430,7 +432,7 @@
                             </form>
                             <?php echo "<form action='update_patient.php?key=$key' method='POST' enctype='multipart/form-data' class='panel needs-validation'>";?>
                                 <div class='d-flex justify-content-end mt-4'>
-                                    <button class='btn btn-primary' type='submit' name='results'><i class='bi bi-send' aria-hidden='true'></i> Tests & Results</button>
+                                    <button class='btn btn-primary' type='submit' name='results'><i class='bi bi-send' aria-hidden='true'></i> Diagnosis & Results</button>
                                 </div>
                             </form>
                         </div>
