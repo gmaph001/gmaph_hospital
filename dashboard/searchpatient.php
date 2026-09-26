@@ -295,7 +295,7 @@
                                     if($role === "Nurse" || $role === "Doctor"){
                                         echo 
                                             "
-                                                <td class='text-center'><a class='btn btn-light btn-sm' href='patient-details.key=$patient_key[$i]'>view</a></td>
+                                                <td class='text-center'><a class='btn btn-light btn-sm' href='patient-details.php?key=$patient_key[$i]'>view</a></td>
                                             </tr>
                                             ";
                                     }
