@@ -120,22 +120,14 @@
             </div>
 
             <nav class="sidebar-nav">
-                <a class="nav-link" href="dashboard.php" aria-current="page">
+                <?php echo "<a class='nav-link' href='bridge2.php?key=$key' aria-current='page'>";?>
                     <span class="nav-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
                     <span class="nav-text">Dashboard</span>
                 </a>
-                <a class="nav-link active" href="department.php" aria-current="page">
+                <?php echo "<a class='nav-link active' href='view_results.php?key=$key' aria-current='page'>";?>
                     <span class="nav-icon"><i class="bi bi-house" aria-hidden="true"></i></span>
-                    <span class="nav-text">Departments</span>
+                    <span class="nav-text">Tests & Results</span>
                 </a>
-                <a class="nav-link" href="users.php">
-                    <span class="nav-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-                    <span class="nav-text">Users</span>
-                </a>
-                <a class="nav-link" href="profile.php">
-                    <span class="nav-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
-                    <span class="nav-text">Profile</span>
-                    </a>
                 </a>
             </nav>
 
