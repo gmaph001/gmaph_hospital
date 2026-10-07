@@ -340,31 +340,42 @@
 
         public function logout(){
             $db = parent::link_db();
-            $userkey = $_SESSION['userkey'];
+            $msg = "none";
+            
+            if(isset($_POST['userkey'])){
+                $userkey = $_POST['userkey'];
 
-            session_destroy();
-            session_unset();
-            session_abort();
+                session_destroy();
+                session_unset();
+                session_abort();
 
-            $_SESSION['userkey'] = "none";
-            $_SESSION['user_ID'] = "unset";
-            $_SESSION['ses_token'] = "destroy";
+                $_SESSION['userkey'] = "none";
+                $_SESSION['user_ID'] = "unset";
+                $_SESSION['ses_token'] = "destroy";
 
-            if($_SESSION['userkey'] === "none" && $_SESSION['user_ID'] === "unset" && $_SESSION['ses_token'] === "destroy"){
-                $token = "none";
+                if($_SESSION['userkey'] === "none" && $_SESSION['user_ID'] === "unset" && $_SESSION['ses_token'] === "destroy"){
+                    $token = "none";
 
-                $query = "UPDATE admin SET admin_token = 'none' WHERE admin_key = '$userkey'";
-                $result = mysqli_query($db, $query);
+                    $query = "UPDATE admin SET admin_token = 'none' WHERE admin_key = '$userkey'";
+                    $result = mysqli_query($db, $query);
 
-                if($result){
-                    $msg = "success";
+                    if($result){
+                        $msg = "success";
+                    }
+                    else{
+                        $msg = "Failed to destroy token!";
+                    }
                 }
                 else{
-                    $msg = "Failed to destroy token!";
+                    $msg = "Failed to logout successfully!";
                 }
             }
             else{
-                $msg = "Failed to logout successfully!";
+                session_destroy();
+                session_unset();
+                session_abort();
+                
+                $msg = "success";
             }
             return $msg;
         }

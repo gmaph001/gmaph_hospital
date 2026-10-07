@@ -224,7 +224,6 @@
                                                         "
                                                             <option value='$test_status'>$test_status</option>
                                                             <option value='Absent'>Absent</option>
-                                                            <option value=''>Add Status (Present/Absent)</option>
                                                         ";
                                                 }
                                                 else{
@@ -232,7 +231,6 @@
                                                         "
                                                             <option value='$test_status'>$test_status</option>
                                                             <option value='Present'>Present</option>
-                                                            <option value=''>Add Status (Present/Absent)</option>
                                                         ";
                                                 }
                                             ?>

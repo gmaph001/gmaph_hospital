@@ -1,4 +1,14 @@
+<head>
+    <!-- Favicons -->
+    <link href="../media/icons/logo2.svg" rel="icon" type="image/png">
+    <link href="../media/icons/logo2.svg" rel="apple-touch-icon">
+</head>
+<form action="logout.php" method="POST" id="logout">
+    <input type="text" name="userkey" id="key" style="display: none;">
+</form>
 <script>
+    document.getElementById("key").value = "<?php echo $_SESSION['userkey']?>";
+
     function logoutUser() {
         sessionStorage.clear();
         localStorage.clear();
@@ -14,7 +24,7 @@
         };
             
         alert("You have been logged out due to inactivity!");
-        window.location.href = "<?php echo "logout.php";?>";
+        document.getElementById("logout").submit();
     }
 
     setTimeout(logoutUser, 1800000);
